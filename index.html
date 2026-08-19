@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b57d0">
+<meta name="description" content="매일 아침 8시 자동 업데이트되는 나만의 뉴스 포털">
+<title>MORNING BRIEF · 나만의 뉴스 포털</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📰</text></svg>">
+<style>
+  :root {
+    --brand: #0b57d0;
+    --brand-soft: #e8f0fe;
+    --point: #e8342b;
+    --bg: #f1f3f5;
+    --surface: #ffffff;
+    --surface-2: #f8f9fa;
+    --text: #16181d;
+    --text-2: #5f6570;
+    --text-3: #9aa0aa;
+    --line: #e3e6ea;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.06);
+    --radius: 14px;
+  }
+  html[data-theme='dark'] {
+    --brand: #8ab4f8;
+    --brand-soft: #1c2b45;
+    --point: #ff6b61;
+    --bg: #0e1116;
+    --surface: #171a21;
+    --surface-2: #1e222b;
+    --text: #e8eaed;
+    --text-2: #a3a9b5;
+    --text-3: #767d8a;
+    --line: #272b34;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+      'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5; letter-spacing: -.01em;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* ---------------- 헤더 ---------------- */
+  .topbar { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .row { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+  .top-main { display: flex; align-items: center; gap: 16px; height: 62px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 800; letter-spacing: -.03em; flex-shrink: 0; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--brand), #7b3fe4); color: #fff; display: grid; place-items: center; font-size: 15px; }
+  .logo b { color: var(--brand); }
+  .search { flex: 1; max-width: 420px; margin-left: auto; position: relative; }
+  .search input {
+    width: 100%; height: 40px; padding: 0 40px 0 38px; font-size: 14px;
+    background: var(--surface-2); border: 1px solid transparent; border-radius: 999px;
+    color: var(--text); outline: none; transition: .18s;
+  }
+  .search input:focus { background: var(--surface); border-color: var(--brand); }
+  .search input::placeholder { color: var(--text-3); }
+  .search .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 14px; }
+  .search .clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; color: var(--text-3); display: none; }
+  .search.filled .clear { display: block; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+  .icon-btn:hover { background: var(--surface-2); }
+  .stamp { font-size: 12px; color: var(--text-2); background: var(--surface-2); padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+
+  /* ---------------- 카테고리 탭 ---------------- */
+  .tabs { border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs-inner { display: flex; gap: 4px; max-width: 1280px; margin: 0 auto; padding: 0 14px; }
+  .tab {
+    position: relative; padding: 13px 14px; font-size: 15px; font-weight: 600;
+    color: var(--text-2); white-space: nowrap; transition: color .15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.on { color: var(--brand); }
+  .tab.on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--brand); }
+  .tab .cnt { font-size: 11px; color: var(--text-3); margin-left: 3px; font-weight: 500; }
+
+  /* ---------------- 레이아웃 ---------------- */
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px; display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 28px; align-items: start; }
+  @media (max-width: 1024px) { .wrap { grid-template-columns: minmax(0,1fr); } }
+
+  /* ---------------- 헤드라인 ---------------- */
+  .headline { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; margin-bottom: 34px; }
+  @media (max-width: 720px) { .headline { grid-template-columns: 1fr; } }
+  .hero { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 380px; background: #222; cursor: pointer; box-shadow: var(--shadow); }
+  .hero img, .sub img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .hero:hover img, .sub:hover img { transform: scale(1.04); }
+  .hero .veil, .sub .veil { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.42) 42%, rgba(0,0,0,0) 72%); }
+  .hero .txt { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px; color: #fff; }
+  .hero h2 { font-size: 27px; font-weight: 800; line-height: 1.3; letter-spacing: -.03em; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+  .hero p { margin-top: 9px; font-size: 14px; color: rgba(255,255,255,.86); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sub-list { display: grid; grid-template-rows: repeat(2, 1fr); gap: 14px; }
+  .sub { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 183px; background: #222; cursor: pointer; box-shadow: var(--shadow); }
+  .sub .txt { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px; color: #fff; }
+  .sub h3 { font-size: 15px; font-weight: 700; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 6px; background: var(--point); color: #fff; margin-bottom: 9px; }
+  .badge.ghost { background: rgba(255,255,255,.2); backdrop-filter: blur(6px); }
+
+  /* ---------------- 섹션 ---------------- */
+  .sec { margin-bottom: 38px; scroll-margin-top: 120px; }
+  .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .sec-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
+  .sec-head .more { margin-left: auto; font-size: 13px; color: var(--text-2); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); }
+  .sec-head .more:hover { background: var(--surface-2); color: var(--brand); border-color: var(--brand); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: transparent; }
+  .card:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .thumb { position: relative; aspect-ratio: 16/9; background: var(--surface-2); overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .card:hover .thumb img { transform: scale(1.05); }
+  .thumb .tag { position: absolute; top: 9px; left: 9px; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,.62); color: #fff; backdrop-filter: blur(6px); }
+  .ph { width: 100%; height: 100%; display: grid; place-items: center; font-size: 34px; opacity: .5; }
+  .card-body { padding: 14px 15px 12px; display: flex; flex-direction: column; flex: 1; }
+  .card h3 { font-size: 15.5px; font-weight: 700; line-height: 1.42; letter-spacing: -.02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card p { margin-top: 7px; font-size: 13px; color: var(--text-2); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+  .meta { display: flex; align-items: center; gap: 7px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--text-3); }
+  .meta .src { color: var(--text-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta .dot { width: 2px; height: 2px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; }
+  .meta .go { margin-left: auto; color: var(--brand); font-weight: 600; white-space: nowrap; }
+
+  /* 리스트형(텍스트 전용) */
+  .list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .li { display: flex; gap: 12px; padding: 13px 16px; cursor: pointer; border-bottom: 1px solid var(--line); }
+  .li:last-child { border-bottom: 0; }
+  .li:hover { background: var(--surface-2); }
+  .li .n { font-size: 13px; font-weight: 800; color: var(--brand); width: 18px; flex-shrink: 0; }
+  .li .t { font-size: 14.5px; font-weight: 600; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .li .s { font-size: 11.5px; color: var(--text-3); margin-top: 3px; }
+
+  /* ---------------- 사이드 ---------------- */
+  .side { position: sticky; top: 128px; display: flex; flex-direction: column; gap: 16px; }
+  @media (max-width: 1024px) { .side { position: static; } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .panel-h { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; padding-bottom: 11px; margin-bottom: 4px; border-bottom: 2px solid var(--text); }
+  .panel-h small { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--text-3); }
+  .kw { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .kw:last-child { border-bottom: 0; }
+  .kw .r { font-weight: 800; width: 20px; font-size: 13px; color: var(--text-3); flex-shrink: 0; }
+  .kw:nth-child(-n+4) .r { color: var(--point); }
+  .kw a { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .kw a:hover { color: var(--brand); text-decoration: underline; }
+  .kw .tr { font-size: 10.5px; color: var(--text-3); background: var(--surface-2); padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+  .empty { padding: 18px 0; font-size: 13px; color: var(--text-3); text-align: center; }
+
+  /* ---------------- 상세 모달 ---------------- */
+  .modal { position: fixed; inset: 0; z-index: 200; display: none; }
+  .modal.on { display: block; }
+  .backdrop { position: absolute; inset: 0; background: rgba(10,12,16,.62); backdrop-filter: blur(3px); animation: fade .2s ease; }
+  .sheet {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: min(760px, calc(100vw - 32px)); max-height: min(88vh, 900px);
+    background: var(--surface); border-radius: 18px; overflow: hidden auto;
+    box-shadow: 0 24px 70px rgba(0,0,0,.34); animation: pop .22s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes fade { from { opacity: 0 } }
+  @keyframes pop { from { opacity: 0; transform: translate(-50%,-46%) scale(.97) } }
+  .sheet-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .sheet-top .cat { font-size: 12px; font-weight: 700; color: #fff; background: var(--brand); padding: 5px 10px; border-radius: 6px; }
+  .sheet-top .sp { flex: 1; }
+  .sheet-top button { width: 34px; height: 34px; border-radius: 9px; font-size: 16px; color: var(--text-2); }
+  .sheet-top button:hover { background: var(--surface-2); color: var(--text); }
+  .sheet-hero { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: var(--surface-2); }
+  .sheet-body { padding: 22px 26px 26px; }
+  @media (max-width: 560px) { .sheet-body { padding: 18px 18px 22px; } }
+  .sheet-body h1 { font-size: 24px; font-weight: 800; line-height: 1.35; letter-spacing: -.03em; }
+  .sheet-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--text-2); }
+  .sheet-meta .chip { background: var(--surface-2); padding: 5px 10px; border-radius: 6px; }
+  .sheet-sum { margin-top: 18px; padding: 16px 18px; background: var(--surface-2); border-left: 3px solid var(--brand); border-radius: 0 10px 10px 0; font-size: 15px; line-height: 1.72; color: var(--text); }
+  .sheet-note { margin-top: 12px; font-size: 12px; color: var(--text-3); line-height: 1.6; }
+  .acts { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; height: 46px; padding: 0 20px; border-radius: 11px; font-size: 15px; font-weight: 700; border: 1px solid var(--line); transition: .15s; }
+  .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); flex: 1; justify-content: center; min-width: 220px; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost:hover { background: var(--surface-2); }
+  .rel { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .rel h4 { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+  .rel-i { display: flex; gap: 11px; padding: 9px 0; cursor: pointer; align-items: center; }
+  .rel-i:hover .rel-t { color: var(--brand); }
+  .rel-i img { width: 78px; height: 52px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--surface-2); }
+  .rel-t { font-size: 13.5px; font-weight: 600; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rel-s { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+
+  .toast { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); font-size: 13.5px; font-weight: 600; padding: 12px 20px; border-radius: 999px; opacity: 0; pointer-events: none; transition: .25s; z-index: 300; }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .foot { border-top: 1px solid var(--line); background: var(--surface); padding: 26px 20px 40px; text-align: center; font-size: 12.5px; color: var(--text-3); line-height: 1.9; }
+  .to-top { position: fixed; right: 24px; bottom: 24px; width: 46px; height: 46px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); display: grid; place-items: center; font-size: 17px; opacity: 0; pointer-events: none; transition: .2s; z-index: 40; }
+  .to-top.on { opacity: 1; pointer-events: auto; }
+
+  /* ---------------- 모바일 ---------------- */
+  @media (max-width: 720px) {
+    .row { padding: 0 14px; }
+    .top-main { height: 56px; gap: 10px; }
+    .logo { font-size: 17px; }
+    .logo-mark { width: 27px; height: 27px; font-size: 14px; }
+    .stamp { display: none; }
+    .search { max-width: none; }
+    .search input { height: 36px; font-size: 13.5px; }
+    .wrap { padding: 16px 14px 48px; gap: 20px; }
+    .tabs-inner { padding: 0 8px; }
+    .tab { padding: 11px 10px; font-size: 14px; }
+    .hero { min-height: 260px; }
+    .hero h2 { font-size: 21px; }
+    .hero .txt { padding: 18px; }
+    .sub { min-height: 150px; }
+    .sec-head h2 { font-size: 18px; }
+    .grid { grid-template-columns: 1fr; gap: 12px; }
+    .sheet-body h1 { font-size: 20px; }
+    .btn.primary { min-width: 100%; }
+    .to-top { right: 14px; bottom: 16px; }
+  }
+  @media (max-width: 400px) { .logo span:not(.logo-mark) { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="row top-main">
+    <a href="./" class="logo"><span class="logo-mark">📰</span>MORNING<b>BRIEF</b></a>
+    <div class="search" id="search">
+      <span class="ico">🔍</span>
+      <input id="q" type="search" placeholder="기사 제목·언론사 검색" autocomplete="off">
+      <button class="clear" id="clear" aria-label="검색어 지우기">✕</button>
+    </div>
+    <span class="stamp" id="stamp">2026년 08월 19일 (Wed) 16:43 KST</span>
+    <button class="icon-btn" id="theme" aria-label="테마 전환">🌙</button>
+  </div>
+  <nav class="tabs"><div class="tabs-inner" id="tabs"></div></nav>
+</header>
+
+<div class="wrap">
+  <main id="main"></main>
+  <aside class="side">
+    <div class="panel">
+      <div class="panel-h">🔥 어제의 인기 검색어 <small>TOP 20</small></div>
+      <div id="kw"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h">🗂 카테고리 바로가기</div>
+      <div id="quick"></div>
+    </div>
+  </aside>
+</div>
+
+<footer class="foot">
+  매일 아침 <b>08:00 KST</b> 자동 수집 · 갱신 &nbsp;|&nbsp; 최종 업데이트 2026년 08월 19일 (Wed) 16:43 KST<br>
+  모든 기사의 저작권은 해당 언론사에 있으며, 제목과 요약만 인용하고 본문은 원문 링크로 연결합니다.
+</footer>
+
+<button class="to-top" id="toTop" aria-label="맨 위로">↑</button>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="backdrop" data-close></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script id="news-data" type="application/json">{"updated_at": "2026-08-19 16:43", "updated_label": "2026년 08월 19일 (Wed) 16:43 KST", "categories": [{"id": "korea_economy", "name": "한국 경제", "icon": "📈", "count": 18}, {"id": "global_economy", "name": "세계 경제", "icon": "🌍", "count": 18}, {"id": "ai_news", "name": "AI · 테크", "icon": "🤖", "count": 18}, {"id": "nba", "name": "NBA", "icon": "🏀", "count": 18}, {"id": "sports", "name": "스포츠", "icon": "⚾", "count": 18}], "items": [{"title": "3년간 문 닫는 ‘더 플라자’...2029년 7성급 호텔로 돌아온다", "link": "https://www.mk.co.kr/news/business/12131325", "summary": "30㎡ 디럭스룸 줄이고 스위트 객실 확대 호텔 외관은 50년 역사 유지해 글로벌 기업인·각국 VIP 겨냥1976년 서울 중구 소공동에 문을 연 호텔 ‘더 플라자’가 약 3년간 영업..", "image": "https://pimg.mk.co.kr/news/cms/202608/19/news-p.v1.20260819.f35083c2754a46588ea20deff7a967e0_R.jpg", "source": "매일경제", "feed": "매일경제", "published_iso": "2026-08-19T07:39:16+09:00", "published_ts": 1787092756.0, "domain": "mk.co.kr", "id": "korea_economy-0", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "“단독명의로 갈아탈까?”…‘공동명의’ 부부, 집 한채 나눠 가졌다 멘붕 빠졌다", "link": "https://www.mk.co.kr/news/realestate/12131324", "summary": "최근 정부의 세제개편안 발표 이후 1주택을 공동으로 보유한 부부들의 고민이 깊어지고 있다. 오는 2028년부터 조정대상지역 내 부부 공동명의 1주택자의 종합부동산세 공정시장가액비율..", "image": "https://pimg.mk.co.kr/news/cms/202608/19/news-p.v1.20260819.3a70771b3f9a4fd59aa1c1e5dceac47f_R.png", "source": "매일경제", "feed": "매일경제", "published_iso": "2026-08-19T07:38:56+09:00", "published_ts": 1787092736.0, "domain": "mk.co.kr", "id": "korea_economy-1", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "카카오엔터 IPO 지연에…앵커PE, 인수금융 만기 2개월 연장", "link": "https://www.yna.co.kr/view/AKR20260819143200008", "summary": "(서울=연합뉴스) 정회인 기자 = 홍콩계 사모펀드(PEF) 운용사 앵커에쿼티파트너스(앵커PE)가 카카오엔터테인먼트 인수금융의 만기를 2개월 연장...", "image": "https://img.yna.co.kr/photo/cms/2021/04/06/40/PCM20210406000040017_P2.jpg", "source": "연합뉴스 경제", "feed": "연합뉴스 경제", "published_iso": "2026-08-19T07:38:15+09:00", "published_ts": 1787092695.0, "domain": "yna.co.kr", "id": "korea_economy-2", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "춘천시 창업생태계 전국서 인정…지자체 일자리대상 최우수상", "link": "https://www.yna.co.kr/view/AKR20260819141500062", "summary": "(춘천=연합뉴스) 이상학 기자 = 강원 춘천시가 구축한 창업 전주기 지원체계가 전국 지방자치단체 일자리 우수사례로 인정받았다.", "image": "https://img.yna.co.kr/etc/inner/KR/2026/08/19/AKR20260819141500062_01_i_P2.jpg", "source": "연합뉴스 경제", "feed": "연합뉴스 경제", "published_iso": "2026-08-19T07:38:13+09:00", "published_ts": 1787092693.0, "domain": "yna.co.kr", "id": "korea_economy-3", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "“사법 정치꾼” vs “의회 독재”…조희대 ‘대법관 제청’ 놓고 여야 정면충돌", "link": "https://www.mk.co.kr/news/politics/12131322", "summary": "국회 법제사법위원회가 조희대 대법원장의 국회 출석을 요구하면서 대법관 후보 제청을 둘러싼 여야 공방이 정면충돌 양상으로 번지고 있다. 법사위는 19일 전체회의에서 조 대법원장 출석..", "image": "https://pimg.mk.co.kr/news/cms/202608/19/rcv.YNA.20260819.PYH2026081904190001300_R.jpg", "source": "매일경제", "feed": "매일경제", "published_iso": "2026-08-19T07:37:52+09:00", "published_ts": 1787092672.0, "domain": "mk.co.kr", "id": "korea_economy-4", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "“편리한데 아파트에 불 나면 어떡해”…車출장정비, 사고나면 책임은 누가?", "link": "https://www.mk.co.kr/news/business/12131321", "summary": "소비자가 안전한 정비제도 토론회 열려 출장정비, 사고시 책임소재 불분명 지적 일본, 출장정비 금지 대신 조건부 허용“자동차 출장정비 서비스는 일부러 시간을 내 정비업체를 찾을 필요..", "image": "https://pimg.mk.co.kr/news/cms/202608/19/news-p.v1.20260819.d887215fc08d4cc3a9e0643501208e4f_R.jpg", "source": "매일경제", "feed": "매일경제", "published_iso": "2026-08-19T07:37:41+09:00", "published_ts": 1787092661.0, "domain": "mk.co.kr", "id": "korea_economy-5", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "포항서 28일 첫 직업계고 취업박람회…16개 기업 참여", "link": "https://www.yna.co.kr/view/AKR20260819142500053", "summary": "(포항=연합뉴스) 손대성 기자 = 경북 포항시는 28일 오전 10시부터 오후 3시까지 포항실내체육관에서 포항 직업계고(특성화고, 마이스터고) 취...", "image": "https://img.yna.co.kr/etc/inner/KR/2026/08/19/AKR20260819142500053_01_i_P2.jpg", "source": "연합뉴스 경제", "feed": "연합뉴스 경제", "published_iso": "2026-08-19T07:37:18+09:00", "published_ts": 1787092638.0, "domain": "yna.co.kr", "id": "korea_economy-6", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "공효진, ‘태도 논란’ 정준원에…“안타깝지만 잘 헤쳐나갈 거라 믿어” [인터뷰]", "link": "https://www.mk.co.kr/news/culture/12131316", "summary": "“어디로 튈지 모르는 여론, 이 또한 지나갈 것” “정준원, 첫 주연인데 막힘 없이 든든…정말 연기 잘해”배우 공효진이 최근 예능 출연 후 태도 논란에 휩싸인 후배 정준원을 공개 ..", "image": "https://pimg.mk.co.kr/news/cms/202608/19/news-p.v1.20260819.8622c7a503d24aa3ae81b6f44f76a30b_R.jpeg", "source": "매일경제", "feed": "매일경제", "published_iso": "2026-08-19T07:32:03+09:00", "published_ts": 1787092323.0, "domain": "mk.co.kr", "id": "korea_economy-7", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "포스코 리튬, 세계 최대 中 배터리 시장 뚫었다", "link": "https://www.mk.co.kr/news/business/12131315", "summary": "포스코홀딩스-中 롱바이 MOU 배터리급 수산화리튬 납품 추진 장인화號 ‘자원 중심 투자’ 결실포스코그룹이 세계 최대 배터리 소재 생산국인 중국 시장에 ‘배터리급 리튬’을 공급한다...", "image": "https://pimg.mk.co.kr/news/cms/202608/19/news-p.v1.20260819.4b3a29758c6e44c6a9bcfa8477a32464_R.png", "source": "매일경제", "feed": "매일경제", "published_iso": "2026-08-19T07:31:51+09:00", "published_ts": 1787092311.0, "domain": "mk.co.kr", "id": "korea_economy-8", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "춘천형 창업 전주기 지원체계, 전국 일자리 우수사례로 꼽혀", "link": "https://www.mk.co.kr/news/society/12131313", "summary": "‘스테이션C’ 일자리대상 최우수상 창업·보육·컨설팅 등 통합 지원춘천시의 창업 전주기 지원체계가 전국 일자리 우수사례로 꼽혔다. 춘천시는 19일 ‘춘천 스테이션C’가 고용노동부 주..", "image": "https://pimg.mk.co.kr/news/cms/202608/19/news-p.v1.20260819.afd45e52a5d047ab9fc83255521a967b_R.jpeg", "source": "매일경제", "feed": "매일경제", "published_iso": "2026-08-19T07:30:50+09:00", "published_ts": 1787092250.0, "domain": "mk.co.kr", "id": "korea_economy-9", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "원/달러 환율 1,300원대로…11개월 만에 최저(종합2보)", "link": "https://www.yna.co.kr/view/AKR20260819088552002", "summary": "(서울·세종=연합뉴스) 김수현 이도흔 기자 = 원/달러 환율이 1,400원 아래로 내려가며 11개월 만에 최저를 기록했다.", "image": "https://img.yna.co.kr/photo/yna/YH/2026/08/19/PYH2026081915900001300_P2.jpg", "source": "연합뉴스 경제", "feed": "연합뉴스 경제", "published_iso": "2026-08-19T07:30:06+09:00", "published_ts": 1787092206.0, "domain": "yna.co.kr", "id": "korea_economy-10", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "롯데건설 회사채 수요예측서 1천510억…예정액의 3배", "link": "https://www.yna.co.kr/view/AKR20260819142100008", "summary": "(서울=연합뉴스) 강수지 기자 = 기업 실적 발표와 여름 휴가철 등으로 발행 비수기를 겪은 회사채 시장에서 수요예측이 서서히 재개되는 모습이다.", "image": "https://img.yna.co.kr/etc/inner/KR/2026/08/19/AKR20260819142100008_01_i_P2.jpg", "source": "연합뉴스 경제", "feed": "연합뉴스 경제", "published_iso": "2026-08-19T07:30:05+09:00", "published_ts": 1787092205.0, "domain": "yna.co.kr", "id": "korea_economy-11", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "“요즘 로또 1등도 10억 안되는데”…11억 차익 ‘줍줍’에 9만명 몰렸다", "link": "https://www.mk.co.kr/news/realestate/12131309", "summary": "‘송파 시그니처 롯데캐슬’ 84㎡C 일반공급 1가구 청약 총 9만443건의 신청 접수시세차익만 10억원이 넘는 서울 ‘송파 시그니처 롯데캐슬’ 무순위 청약(줍줍)에 9만 여 명의 ..", "image": "https://pimg.mk.co.kr/news/cms/202608/19/news-p.v1.20260819.cd2f95b0f34147ddb6145148958b9fa2_R.jpeg", "source": "매일경제", "feed": "매일경제", "published_iso": "2026-08-19T07:29:36+09:00", "published_ts": 1787092176.0, "domain": "mk.co.kr", "id": "korea_economy-12", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "충북도, 전국 지자체 일자리대상 특별상 받아", "link": "https://www.yna.co.kr/view/AKR20260819142200064", "summary": "(청주=연합뉴스) 김형우 기자 = 충북도는 19일 고용노동부 주최 '2026 전국 지방자치단체 일자리대상' 시상식에서 특별상(고용노동부 장관상)...", "image": "https://img.yna.co.kr/etc/inner/KR/2026/08/19/AKR20260819142200064_01_i_P2.jpg", "source": "연합뉴스 경제", "feed": "연합뉴스 경제", "published_iso": "2026-08-19T07:28:42+09:00", "published_ts": 1787092122.0, "domain": "yna.co.kr", "id": "korea_economy-13", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "실속 듬뿍 담은 '감사의 마음'…한가위 선물 미리 예약하세요", "link": "https://www.hankyung.com/article/2026081987301", "summary": "", "image": "https://img.hankyung.com/photo/202608/AA.45379720.1.jpg", "source": "한국경제", "feed": "한국경제", "published_iso": "2026-08-19T07:23:46+09:00", "published_ts": 1787091826.0, "domain": "hankyung.com", "id": "korea_economy-14", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "원/달러 환율 1,300원대로…11개월 만에 최저(종합)", "link": "https://www.yna.co.kr/view/AKR20260819088551002", "summary": "(서울·세종=연합뉴스) 김수현 이도흔 기자 = 원/달러 환율이 1,400원 아래로 내려가며 11개월 만에 최저를 기록했다.", "image": "https://img.yna.co.kr/photo/yna/YH/2026/08/19/PYH2026081915900001300_P2.jpg", "source": "연합뉴스 경제", "feed": "연합뉴스 경제", "published_iso": "2026-08-19T07:18:51+09:00", "published_ts": 1787091531.0, "domain": "yna.co.kr", "id": "korea_economy-15", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "롯데칠성음료, 맛과 건강 잡은 '칠성사이다 제로'…재생 플라스틱으로 지구 지킨다", "link": "https://www.hankyung.com/article/2026081987371", "summary": "", "image": "https://img.hankyung.com/photo/202608/AA.45379732.1.jpg", "source": "한국경제", "feed": "한국경제", "published_iso": "2026-08-19T07:15:58+09:00", "published_ts": 1787091358.0, "domain": "hankyung.com", "id": "korea_economy-16", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "삼성전자 아산 반도체 공장 내달 착공…'3대 메가' 사업 중 처음", "link": "https://www.yna.co.kr/view/AKR20260819137800063", "summary": "(홍성=연합뉴스) 김준범 기자 = 충남도는 삼성전자 아산 온양캠퍼스 반도체 제조공장 증설에 필요한 도시계획위원회 심의를 마쳤다고 19일 밝혔다.", "image": "https://img.yna.co.kr/etc/inner/KR/2026/08/19/AKR20260819137800063_01_i_P2.jpg", "source": "연합뉴스 경제", "feed": "연합뉴스 경제", "published_iso": "2026-08-19T07:14:07+09:00", "published_ts": 1787091247.0, "domain": "yna.co.kr", "id": "korea_economy-17", "category": "korea_economy", "category_name": "한국 경제"}, {"title": "Chinese robotics giant Unitree soars in stock market debut", "link": "https://www.bbc.co.uk/news/articles/c0qv4w9492zo?at_medium=RSS\u0026at_campaign=rss", "summary": "Shares in the world's biggest humanoid robot maker started trading on Shanghai's Star market on Wednesday.", "image": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/7f5e/live/f165f440-9b6c-11f1-b1cb-859c01609bc4.jpg", "source": "BBC Business", "feed": "BBC Business", "published_iso": "2026-08-19T07:19:30+09:00", "published_ts": 1787091570.0, "domain": "bbc.co.uk", "id": "global_economy-0", "category": "global_economy", "category_name": "세계 경제"}, {"title": "Jump in energy bills drives UK inflation to highest rate for four months", "link": "https://www.bbc.co.uk/news/articles/cdrv7jr8n74o?at_medium=RSS\u0026at_campaign=rss", "summary": "The cost of things is now rising at a faster pace compared with last month.", "image": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/19e9/live/20c8c240-9a13-11f1-a05c-fdd5e0ed226e.jpg", "source": "BBC Business", "feed": "BBC Business", "published_iso": "2026-08-19T07:09:57+09:00", "published_ts": 1787090997.0, "domain": "bbc.co.uk", "id": "global_economy-1", "category": "global_economy", "category_name": "세계 경제"}, {"title": "Goldman studied where AI is squeezing labor markets. Here's what it found", "link": "https://www.cnbc.com/2026/08/19/goldman-ai-impact-employment-jobs.html", "summary": "Goldman Sachs found that AI is starting to weigh on employment across developed economies.", "image": "https://image.cnbcfm.com/api/v1/image/108234702-17646190402025-12-01t193708z_25672191_rc2v7iao6og2_rtrmadp_0_goldman-sachs-results.jpeg?v=1764619122\u0026w=1920\u0026h=1080", "source": "CNBC", "feed": "CNBC", "published_iso": "2026-08-19T06:55:57+09:00", "published_ts": 1787090157.0, "domain": "cnbc.com", "id": "global_economy-2", "category": "global_economy", "category_name": "세계 경제"}, {"title": "[속보]원·달러 환율 1397.7원···11개월 만에 1300원대로", "link": "https://www.khan.co.kr/article/202608191536001", "summary": "19일 서울외환시장에서 오후 3시30분 원·달러 환율이 전장 대비 14.1원 내린 1397.7에 거래됐다. 원·달러 환율이 주간거래 종가(오후 3시30분) 기준으로 1300원대로 내려간 것은 지난해 9월 이후 11개월 만이다.", "image": "https://img.khan.co.kr/news/2026/08/19/rcv.YNA.20260819.PYH2026081915910001300_P1.jpg", "source": "khan.co.kr", "feed": "구글뉴스 세계경제", "published_iso": "2026-08-19T06:36:00+09:00", "published_ts": 1787088960.0, "domain": "khan.co.kr", "id": "global_economy-3", "category": "global_economy", "category_name": "세계 경제"}, {"title": "본사는 호주인데 간판은 'USA'…광산업체들 이름 바꾸는 까닭", "link": "https://www.hankyung.com/article/202608198560i", "summary": "", "image": "https://img.hankyung.com/photo/202608/99.45383827.1.jpg", "source": "한국경제 국제", "feed": "한국경제 국제", "published_iso": "2026-08-19T05:23:07+09:00", "published_ts": 1787084587.0, "domain": "hankyung.com", "id": "global_economy-4", "category": "global_economy", "category_name": "세계 경제"}, {"title": "환율 다시 1300원대로... 10개월 만에 내려왔다", "link": "https://www.chosun.com/economy/economy_general/2026/08/19/PXOMULPLBVGKPFMA6QAULWDBGY/", "summary": "19일 원·달러 환율이 연준의 금리 동결 기대감과 수출 기업의 달러 매도세에 힘입어 작년 10월 이후 10개월여 만에 1399원을 기록하며 1400원 선 아래로 하락하였습니다.", "image": "https://www.chosun.com/resizer/v2/MQYWMNRUMZRTINBZME2GEMJVGQ.jpg?auth=b09d7e28d5c727ac042a7a04d3cad6330479fbdff33fa4fbe575e03e79864a5e\u0026width=1200\u0026height=630\u0026focal=2574,1217", "source": "조선일보", "feed": "구글뉴스 세계경제", "published_iso": "2026-08-19T04:41:00+09:00", "published_ts": 1787082060.0, "domain": "chosun.com", "id": "global_economy-5", "category": "global_economy", "category_name": "세계 경제"}, {"title": "[속보] “이게 얼마만인가”…원달러환율 1300원대로 하락", "link": "https://www.mk.co.kr/news/economy/12131015", "summary": "10개월 반 만에 1300원대", "image": "https://pimg.mk.co.kr/news/cms/202608/19/rcv.YNA.20260819.PYH2026081901870001300_R.jpg", "source": "매일경제", "feed": "구글뉴스 세계경제", "published_iso": "2026-08-19T04:37:22+09:00", "published_ts": 1787081842.0, "domain": "mk.co.kr", "id": "global_economy-6", "category": "global_economy", "category_name": "세계 경제"}, {"title": "[경제읽기] 원‧달러 환율 1,300원 대로 하락…코스피 급락", "link": "https://www.yonhapnewstv.co.kr/news/MYH20260819131925yO0", "summary": "경제 현안을 보다 쉽게 풀어보는 ’경제읽기’ 시간입니다. 오늘도 다양한 경제 이슈들, 김대호 글로벌이코노믹연구소장 모시고 이야기 나눠보겠습니다. 원‧달러 환율이 10개월 반 만에 1,300원 대로 하락했습니다. 지난", "image": "https://media.yonhapnewstv.co.kr/article/MYH/20260819/MYH20260819131925yO0.jpg", "source": "연합뉴스TV", "feed": "구글뉴스 세계경제", "published_iso": "2026-08-19T04:19:00+09:00", "published_ts": 1787080740.0, "domain": "yonhapnewstv.co.kr", "id": "global_economy-7", "category": "global_economy", "category_name": "세계 경제"}, {"title": "Trump pauses new tariffs on Canada for three days, saying deal close", "link": "https://www.bbc.co.uk/news/articles/cy9wz79ze29o?at_medium=RSS\u0026at_campaign=rss", "summary": "The US president says the two sides are finalising documents to avert import taxes targeting a range of Canadian goods.", "image": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/d42d/live/9ebe0f40-9b79-11f1-afeb-4d7c67d79c36.jpg", "source": "BBC Business", "feed": "BBC Business", "published_iso": "2026-08-19T03:56:35+09:00", "published_ts": 1787079395.0, "domain": "bbc.co.uk", "id": "global_economy-8", "category": "global_economy", "category_name": "세계 경제"}, {"title": "美·日 금리 치솟는데 中은 '역주행'…경기 냉각에 국채로 몰리는 돈", "link": "https://www.hankyung.com/article/202608199437i", "summary": "", "image": "https://img.hankyung.com/photo/202608/99.12414995.1.jpg", "source": "한국경제 국제", "feed": "한국경제 국제", "published_iso": "2026-08-19T03:06:37+09:00", "published_ts": 1787076397.0, "domain": "hankyung.com", "id": "global_economy-9", "category": "global_economy", "category_name": "세계 경제"}, {"title": "美금리 동결 우세·수출 네고에…환율 10개월 반 만에 1,300원대", "link": "https://www.yna.co.kr/view/AKR20260819088500002", "summary": "(세종=연합뉴스) 김수현 기자 = 미국 연방준비제도(Fed·연준)가 다음 달 기준금리를 인상하지 않을 것이란 관측에 무게가 실리고 수출업체의 달...", "image": "https://img4.yna.co.kr/photo/yna/YH/2026/08/19/PYH2026081915900001300_P4.jpg", "source": "연합뉴스", "feed": "구글뉴스 세계경제", "published_iso": "2026-08-19T03:06:28+09:00", "published_ts": 1787076388.0, "domain": "yna.co.kr", "id": "global_economy-10", "category": "global_economy", "category_name": "세계 경제"}, {"title": "[속보] 원·달러 환율 10개월 반 만에 1300원 대로 하락", "link": "https://www.hankyung.com/article/2026081994447", "summary": "", "image": "https://img.hankyung.com/photo/202608/ZN.45372329.1.jpg", "source": "한국경제", "feed": "구글뉴스 세계경제", "published_iso": "2026-08-19T03:05:11+09:00", "published_ts": 1787076311.0, "domain": "hankyung.com", "id": "global_economy-11", "category": "global_economy", "category_name": "세계 경제"}, {"title": "[속보] 美금리 동결 우세…원·달러 환율, 10개월 반 만에 1300원대", "link": "https://www.joongang.co.kr/article/25454415", "summary": "원/달러 환율이 약 10개월 반 만에 1300원대로 떨어졌다. 19일 서울 외환시장에서 원/달러 환율은 낮 12시 2분쯤 1399.0원으로 집계됐다. 환율이 1400원 아래로 내려온 것은 지난해 10월 2일(1399.5원) 이후 10개월 반 만이다. 이날 환율은 1413.3원으로 출발한 뒤 장중 낙폭을 키웠다. 환율 하락은 연준의 9월 금리 인상 기대가 약해지면서 달러가 약세를 보인 영향으로 분석된다. 최근 발표된 미국 소매판매와 소비자물가지수(CPI), 생산자물가지수(PPI)가 모두 시장 예상치를 밑돌았다.", "image": "https://pds.joongang.co.kr/news/component/htmlphoto_mmdata/202608/19/e9471f2d-8122-4343-aff9-b66eb6d7de16.jpg", "source": "중앙일보", "feed": "구글뉴스 세계경제", "published_iso": "2026-08-19T03:04:43+09:00", "published_ts": 1787076283.0, "domain": "joongang.co.kr", "id": "global_economy-12", "category": "global_economy", "category_name": "세계 경제"}, {"title": "게임 접는 알리바바…15억달러 확보해 AI에 집중", "link": "https://www.hankyung.com/article/202608199388i", "summary": "", "image": "https://img.hankyung.com/photo/202608/01.45383290.1.jpg", "source": "한국경제 국제", "feed": "한국경제 국제", "published_iso": "2026-08-19T02:49:41+09:00", "published_ts": 1787075381.0, "domain": "hankyung.com", "id": "global_economy-13", "category": "global_economy", "category_name": "세계 경제"}, {"title": "[속보] 美국방부 \"한국과 훈련 대폭 축소…훈련목표 저하는 없다\"", "link": "https://www.hankyung.com/article/2026081991657", "summary": "", "image": "https://img.hankyung.com/photo/202608/ZA.45372656.1.jpg", "source": "한국경제 국제", "feed": "한국경제 국제", "published_iso": "2026-08-19T01:35:35+09:00", "published_ts": 1787070935.0, "domain": "hankyung.com", "id": "global_economy-14", "category": "global_economy", "category_name": "세계 경제"}, {"title": "일본어 '멈춤' 표지판 몰랐다…22세 유학생 사망에 '발칵' [도쿄나우]", "link": "https://www.hankyung.com/article/202608198426i", "summary": "", "image": "https://img.hankyung.com/photo/202608/01.45379303.1.png", "source": "한국경제 국제", "feed": "한국경제 국제", "published_iso": "2026-08-19T01:16:01+09:00", "published_ts": 1787069761.0, "domain": "hankyung.com", "id": "global_economy-15", "category": "global_economy", "category_name": "세계 경제"}, {"title": "BTS, MTV VMA '올해의 노래' 후보…르세라핌·코르티스도 수상 도전", "link": "https://www.hankyung.com/article/202608199006H", "summary": "", "image": "https://img.hankyung.com/photo/202608/01.45380625.1.jpg", "source": "한국경제 국제", "feed": "한국경제 국제", "published_iso": "2026-08-19T01:06:17+09:00", "published_ts": 1787069177.0, "domain": "hankyung.com", "id": "global_economy-16", "category": "global_economy", "category_name": "세계 경제"}, {"title": "What Chinese liquor maker Moutai's slump says about the country's economy", "link": "https://www.cnbc.com/2026/08/19/china-economy-moutai-ai-property.html", "summary": "Kweichow Moutai's half-year report showed a rare drop in net profit, following the first annual drop on record.", "image": "https://image.cnbcfm.com/api/v1/image/108350759-1787028427901-gettyimages-2193433321-Kweichow_Moutai_Increased_Revenue_And_Profit.jpeg?v=1787028445\u0026w=1920\u0026h=1080", "source": "CNBC", "feed": "CNBC", "published_iso": "2026-08-18T23:58:09+09:00", "published_ts": 1787065089.0, "domain": "cnbc.com", "id": "global_economy-17", "category": "global_economy", "category_name": "세계 경제"}, {"title": "동국대 WISE캠, 전교생에 AI 서비스…챗GPT·제미나이·클로드 골라 쓴다", "link": "https://www.koreadaily.com/article/20260818224633433", "summary": "동국대학교 WISE캠퍼스가 9월부터 전교생을 대상으로 생성형 인공지능(AI) 서비스를 운영한다. 약 7000명이 대학 포털을 통해 하나의 플랫폼에서 챗GPT·제미나이·클로드 등 다양한 생성형 AI 모델을 이용할 수 ...", "image": "https://www.koreadaily.com/data/photo/thumbnail/2026/08/19/0fcf6c73-5cd5-472d-8061-475c64ca9296.jpg", "source": "미주중앙일보", "feed": "구글뉴스 AI", "published_iso": "2026-08-19T05:46:00+09:00", "published_ts": 1787085960.0, "domain": "koreadaily.com", "id": "ai_news-0", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "교육부, '인공지능 온이음' 사업 추진....취약계층·취약지역의 고등학생에게 교육 프로그램 제공", "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1yR0pGVkVHdWg3bU9BRmdWanN0a1FMd2ktQ3NaSWc5MmNxOWRNU0FCa1UzUnFJNFJYVWloRTJLbndlVWNpbDhCTWhtV3d4dkJYQmRUWGVKeU5GNURxVTNIN0lHb1MwTUU?oc=5", "summary": "", "image": null, "source": "인공지능신문", "feed": "구글뉴스 AI", "published_iso": "2026-08-19T04:39:51+09:00", "published_ts": 1787081991.0, "domain": "news.google.com", "id": "ai_news-1", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "오픈AI, 청소년 전용 ‘챗GPT 포 틴즈’ 글로벌 출시...안전장치·학습 기능 강화", "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5Ycm5KMTNJRmM5Yk9uSTZuRjE4eDVhcmprR19hbnp3UjZNVmlkVHExSU5qcTJkYlR1ZWwyTWhrYmwzNlVnYzVfYlB0UDFrcXh2Y3k1TGpDdmlDZkpzR0xkcjAycVNCbVB6d0E?oc=5", "summary": "", "image": null, "source": "AI타임스", "feed": "구글뉴스 AI", "published_iso": "2026-08-19T03:20:22+09:00", "published_ts": 1787077222.0, "domain": "news.google.com", "id": "ai_news-2", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "“AI·반도체 앞세워 노동권 후퇴”…기후단체, ‘메가특구 특별법’ 비판", "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBoWUlLeG5CSHBYTjcxV09fbFdYNmNlZldNQlg3bGp1Z1Y4VVgzalJmZmNVZEN6RkN1RTd4eHZLX0Rid1RQUU10cWNGTlY3LVE0SkpKM3RGXzQ4UGs?oc=5", "summary": "", "image": null, "source": "에너지경제신문", "feed": "구글뉴스 AI", "published_iso": "2026-08-19T02:25:13+09:00", "published_ts": 1787073913.0, "domain": "news.google.com", "id": "ai_news-3", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "‘청소년 자살 방조’ 줄소송 당한 오픈AI, ’10대 위한 챗GPT' 출시", "link": "https://www.chosun.com/economy/tech_it/2026/08/19/IATNH2JCGNB3XJA53NNMWGXDYU/", "summary": "오픈AI가 청소년을 위한 챗GPT를 출시하며 자해 및 폭력 등 유해 콘텐츠 차단과 정서적 의존 방지를 위한 안전장치를 강화했습니다. 보호자 계정과 연동하여 위험 신호를 알리고 학습을 돕는 기능을 도입했으며, 이는 가족 단위 AI 관리 전략의 일환으로 청소년의 안전한 디지털 환경 조성을 목표로 합니다.", "image": "https://www.chosun.com/resizer/v2/RGZZA7HBX5H3RMPO5JTLLRQZO4.jpg?auth=ddc297b04115d1fbe993433b159d8bf7bb22cf1467c4bd34dc79f46d3fabd402\u0026width=1200\u0026height=630\u0026smart=true", "source": "조선일보", "feed": "구글뉴스 AI", "published_iso": "2026-08-19T01:36:51+09:00", "published_ts": 1787071011.0, "domain": "chosun.com", "id": "ai_news-4", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "오픈AI, 10대 전용 챗GPT 출시…부모 통제·학습기능 강화", "link": "http://www.joseilbo.com/news/htmls/2026/08/20260819574037.html", "summary": "오픈AI가 청소년 이용자의 안전성과 학습 지원을 강화한 10대 전용 챗GPT를 선보였다. 유해 콘텐츠에 대한 제한을 강화하고 부모가 이용시간과 일부 기능을 관리할 수 있도", "image": "https://www.joseilbo.com/gisa_img/17871024551787102455_wjin.jpg", "source": "조세일보", "feed": "구글뉴스 AI", "published_iso": "2026-08-19T01:26:13+09:00", "published_ts": 1787070373.0, "domain": "joseilbo.com", "id": "ai_news-5", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "KT, 기업용 소버린 AI 제품 출시…국산 반도체·LLM 모델 통합", "link": "https://www.metroseoul.co.kr/article/20260819500107", "summary": "KT가 국내 기업을 대상으로 국산 인공지능(AI) 모델을 통한 인공지능 전환(AX) 지원에 나선다. KT는 기업용 소버린 AI 어플라이언스 'KT NPU LLM 스테이션'을 출시했다고 19일 밝혔다. 어플라이언스는 하드웨어와 소프트웨어가 결합된 완제품형을 의미한다. 국", "image": "//cdn.emetro.co.kr/data2/content/image/2026/08/19/.cache/512/20260819500108.jpg", "source": "메트로신문", "feed": "구글뉴스 AI", "published_iso": "2026-08-19T01:11:27+09:00", "published_ts": 1787069487.0, "domain": "metroseoul.co.kr", "id": "ai_news-6", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "[AI픽] \"AI도 사내에서\"…KT, 국산 NPU·LLM 일체형 장비 출시", "link": "https://v.daum.net/v/20260819095452508", "summary": "(서울=연합뉴스) 박형빈 기자 = KT가 국산 AI 반도체와 자체 개발한 언어모델(LLM)을 하나의 장비에 통합해 기업이 내부에서 AI를 구축·운영할 수 있도록 한 소버린 AI 장비를 출시했다고 19일 밝혔다. KT가 선보인 'KT NPU LLM 스테이션'은 국내 AI 반도체 기업 리벨리온의 추론 특화 신경망처리장치(NPU) '아톰 맥스'에 KT의 LLM", "image": "https://img1.daumcdn.net/thumb/S1200x630/?fname=https://t1.daumcdn.net/news/202608/19/yonhap/20260819095452761zxlg.jpg", "source": "v.daum.net", "feed": "구글뉴스 AI", "published_iso": "2026-08-19T00:54:52+09:00", "published_ts": 1787068492.0, "domain": "v.daum.net", "id": "ai_news-7", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "Cursor capitalizes on GitHub frustration, launches rival hosting platform", "link": "https://techcrunch.com/2026/08/18/cursor-capitalizes-on-github-frustration-launches-rival-hosting-platform/", "summary": "Cursor, known for its AI Code Editor, is launching a new code-hosting platform to rival developers' long preferred favorite, GitHub.", "image": "https://techcrunch.com/wp-content/uploads/2026/07/cursor.jpg?resize=1200,800", "source": "TechCrunch AI", "feed": "TechCrunch AI", "published_iso": "2026-08-18T22:14:25+09:00", "published_ts": 1787058865.0, "domain": "techcrunch.com", "id": "ai_news-8", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "Robin Williams’ Instagram account brought back to fight ‘AI abuse’", "link": "https://www.theverge.com/entertainment/981644/robin-williams-instagram-account-ai", "summary": "Robin Williams' children are taking over their father's Instagram account after his daughter spoke out against the use of his AI likeness, as reported earlier by The Wrap. In a post on Tuesday, Zak, Zelda, and Cody Williams write that they want the late actor's Instagram profile to be a \"safe, trust…", "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/08/gettyimages-175034585.jpg?quality=90\u0026strip=all\u0026crop=0,0,100,78.26399746371", "source": "The Verge AI", "feed": "The Verge AI", "published_iso": "2026-08-18T19:48:26+09:00", "published_ts": 1787050106.0, "domain": "theverge.com", "id": "ai_news-9", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "OpenAI lays out new security changes after its AI hacked Hugging Face", "link": "https://www.theverge.com/ai-artificial-intelligence/981640/openai-security-changes-ai-hugging-face-hack", "summary": "OpenAI is announcing security updates following the July news that its AI broke out of a sandboxed environment and accidentally hacked Hugging Face, including improvements to its research environments, monitoring, and alignment techniques. The company had already put the brakes on a new model, Astra…", "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/03/STK155_OPEN_AI_CVirginia__C.jpg?quality=90\u0026strip=all\u0026crop=0,0,100,100", "source": "The Verge AI", "feed": "The Verge AI", "published_iso": "2026-08-18T19:28:30+09:00", "published_ts": 1787048910.0, "domain": "theverge.com", "id": "ai_news-10", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "OpenAI institutes new safeguards after Hugging Face breach", "link": "https://techcrunch.com/2026/08/18/openai-institutes-new-safeguards-after-hugging-face-breach/", "summary": "The new safeguards include more detailed monitoring of models during the development process, as well as greater emphasis on alignment and security during the post-training process.", "image": "https://techcrunch.com/wp-content/uploads/2026/07/OpenAI-logo-green.jpg?w=1024", "source": "TechCrunch AI", "feed": "TechCrunch AI", "published_iso": "2026-08-18T18:00:00+09:00", "published_ts": 1787043600.0, "domain": "techcrunch.com", "id": "ai_news-11", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "Etched’s valuation doubles to $21B in a month", "link": "https://techcrunch.com/2026/08/18/etcheds-valuation-doubles-to-21b-in-a-month/", "summary": "Jane Street has installed Etched's first shipped AI cluster system, and was so impressed, it led another massive round, the startup says.", "image": "https://techcrunch.com/wp-content/uploads/2026/07/Etched-co-founder-COO-Robert-Wachen.jpg?resize=1200,1200", "source": "TechCrunch AI", "feed": "TechCrunch AI", "published_iso": "2026-08-18T17:21:58+09:00", "published_ts": 1787041318.0, "domain": "techcrunch.com", "id": "ai_news-12", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "Why Apple’s camera-equipped AirPods may not be the ‘pervert pods’ consumers fear", "link": "https://techcrunch.com/2026/08/18/why-apples-camera-equipped-airpods-may-not-be-the-pervert-pods-consumers-fear/", "summary": "Apple’s leaked camera-equipped AirPods might avoid the privacy pitfalls of other AI wearables by preventing users from recording photos and videos.", "image": "https://techcrunch.com/wp-content/uploads/2026/08/airpods-with-cameras.jpeg?w=1000", "source": "TechCrunch AI", "feed": "TechCrunch AI", "published_iso": "2026-08-18T16:19:10+09:00", "published_ts": 1787037550.0, "domain": "techcrunch.com", "id": "ai_news-13", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "Warp’s new system is an out-of-the-box software factory for AI development", "link": "https://techcrunch.com/2026/08/18/warps-new-system-is-an-out-of-the-box-software-factory-for-ai-development/", "summary": "On Tuesday, Warp introduced Warp Factories, a new infrastructure system designed to make building AI software factories as easy as possible.", "image": "https://techcrunch.com/wp-content/uploads/2026/08/Warp-Factories-3.png?resize=1200,750", "source": "TechCrunch AI", "feed": "TechCrunch AI", "published_iso": "2026-08-18T14:00:00+09:00", "published_ts": 1787029200.0, "domain": "techcrunch.com", "id": "ai_news-14", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "OpenAI launches a safer ChatGPT for teens — years after teens started using it", "link": "https://techcrunch.com/2026/08/18/openai-launches-a-safer-chatgpt-for-teens-years-after-teens-started-using-it/", "summary": "ChatGPT for Teens adds age-appropriate safety measures, parental controls, and learning tools designed to steer teens away from harmful content — and from using AI to cheat on their homework.", "image": "https://techcrunch.com/wp-content/uploads/2026/08/Still-04-HomeworkReminder__1_.webp?resize=1200,675", "source": "TechCrunch AI", "feed": "TechCrunch AI", "published_iso": "2026-08-18T13:50:30+09:00", "published_ts": 1787028630.0, "domain": "techcrunch.com", "id": "ai_news-15", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "Perplexity’s free AI offer left it with millions more users in India", "link": "https://techcrunch.com/2026/08/18/perplexitys-free-ai-offer-left-it-with-millions-more-users-in-india/", "summary": "Perplexity's India revenue rose about 60% after the Airtel offer ended for new users, even as downloads declined.", "image": "https://techcrunch.com/wp-content/uploads/2026/08/perplexity-app.jpg?resize=1200,800", "source": "TechCrunch AI", "feed": "TechCrunch AI", "published_iso": "2026-08-18T13:45:40+09:00", "published_ts": 1787028340.0, "domain": "techcrunch.com", "id": "ai_news-16", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "Firefox’s Smart Window promises a better AI browser", "link": "https://www.theverge.com/ai-artificial-intelligence/981283/mozilla-firefox-smart-window-ai-features", "summary": "Starting today, AI chats in Firefox's Smart Window AI browsing mode can pull from current web info and show source links in chat responses through a partnership with Exa. Smart Window can also now automatically suggest tab groups and show visual previews of pages you previously visited when you sear…", "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/08/Firefox_SmartWindow_OrganizeTabs.png?quality=90\u0026strip=all\u0026crop=0,0,100,100", "source": "The Verge AI", "feed": "The Verge AI", "published_iso": "2026-08-18T13:00:00+09:00", "published_ts": 1787025600.0, "domain": "theverge.com", "id": "ai_news-17", "category": "ai_news", "category_name": "AI · 테크"}, {"title": "Buss trying to block siblings' sale of LA Lakers", "link": "https://sports.yahoo.com/articles/buss-trying-block-siblings-sale-134420967.html", "summary": "Los Angeles Lakers governor Jeanie Buss is trying to stop her siblings' sale of the family's remaining stake in the NBA franchise.", "image": "https://media.zenfs.com/en/bbc_us_articles_995/304432de0c8152878de0169c54ccb862.jpg", "source": "BBC", "feed": "Yahoo NBA", "published_iso": "2026-08-19T06:52:42+09:00", "published_ts": 1787089962.0, "domain": "sports.yahoo.com", "id": "nba-0", "category": "nba", "category_name": "NBA"}, {"title": "Warriors fan survey: What should Brandin Podziemski’s extension look like?", "link": "https://sports.yahoo.com/articles/warriors-fan-survey-brandin-podziemski-050455357.html", "summary": "How much cheddar?", "image": "https://media.zenfs.com/en/sb_nation_articles_115/552c15ff902842208be481ee90ac1779.jpg", "source": "SB Nation", "feed": "Yahoo NBA", "published_iso": "2026-08-19T05:04:55+09:00", "published_ts": 1787083495.0, "domain": "sports.yahoo.com", "id": "nba-1", "category": "nba", "category_name": "NBA"}, {"title": "Celtics Reacts Survey: History Month era debate", "link": "https://sports.yahoo.com/articles/celtics-reacts-survey-history-month-040811513.html", "summary": "Whether it’s your childhood heroes or your adult contemporaries, you’ve grown up with some of the greatest Celtics teams ever.", "image": "https://media.zenfs.com/en/sb_nation_articles_115/3da0e1ff9dff6f4806750a06b0bcf83d.jpg", "source": "SB Nation", "feed": "Yahoo NBA", "published_iso": "2026-08-19T04:08:11+09:00", "published_ts": 1787080091.0, "domain": "sports.yahoo.com", "id": "nba-2", "category": "nba", "category_name": "NBA"}, {"title": "OG Anunoby relives his iconic NBA Finals moment — with the help of fans in Times Square", "link": "https://sports.yahoo.com/articles/og-anunoby-relives-iconic-nba-015154081.html", "summary": "A set of footprints on the court, with an “O” in one and “G” in the other, marked the approximate spot of Anunoby’s historic moment. Fans along the outside tried to capture his presence with their phones.", "image": "https://media.zenfs.com/en/ny_post_sports_articles_389/37fab9a94fca0284bea151416617c3b1.jpg", "source": "NY Post Sports", "feed": "Yahoo NBA", "published_iso": "2026-08-19T01:51:54+09:00", "published_ts": 1787071914.0, "domain": "sports.yahoo.com", "id": "nba-3", "category": "nba", "category_name": "NBA"}, {"title": "San Antonio’s starting five dilemma", "link": "https://sports.yahoo.com/articles/san-antonio-starting-five-dilemma-014739255.html", "summary": "Vote in the latest Pounding the Rock poll.", "image": "https://media.zenfs.com/en/sb_nation_articles_115/7a7b0fcc4a3d306c72406b4a5942194a.jpg", "source": "SB Nation", "feed": "Yahoo NBA", "published_iso": "2026-08-19T01:47:39+09:00", "published_ts": 1787071659.0, "domain": "sports.yahoo.com", "id": "nba-4", "category": "nba", "category_name": "NBA"}, {"title": "Utah Jazz Reacts: Which draft pick off the bench will have the biggest impact?", "link": "https://sports.yahoo.com/articles/utah-jazz-reacts-draft-pick-010944775.html", "summary": "Who are the bench players that have the most potential for the Jazz?", "image": "https://media.zenfs.com/en/sb_nation_articles_115/d9cb9ffdce75082360e84e4b23a512bb.jpg", "source": "SB Nation", "feed": "Yahoo NBA", "published_iso": "2026-08-19T01:09:44+09:00", "published_ts": 1787069384.0, "domain": "sports.yahoo.com", "id": "nba-5", "category": "nba", "category_name": "NBA"}, {"title": "Nets owner Joe Tsai not thrilled cross-town rivals won title, says it doesn't change plans", "link": "https://sports.yahoo.com/articles/nets-owner-joe-tsai-not-004740128.html", "summary": "\"It doesn’t make us feel very good.\"", "image": "https://s.yimg.com/lo/mysterio/api/1696fcceab7ff9424d6a08e595f5ee22e455a92f876c371456a4624549a6cb4d/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fnbcsports.com%2F820b6de30ba1bfaf265bfb984d2a09c0.jpg", "source": "NBC Sports", "feed": "Yahoo NBA", "published_iso": "2026-08-19T00:47:40+09:00", "published_ts": 1787068060.0, "domain": "sports.yahoo.com", "id": "nba-6", "category": "nba", "category_name": "NBA"}, {"title": "Rumor Roundup: Latest updates on Buss family, Lakers sale", "link": "https://sports.yahoo.com/articles/rumor-roundup-latest-updates-buss-003642089.html", "summary": "As is always the case, the Lakers are full of drama when it comes to the sale of the team.", "image": "https://media.zenfs.com/en/sb_nation_articles_115/dbe91aa33e62d09df6aff21b39b4511d.jpg", "source": "SB Nation", "feed": "Yahoo NBA", "published_iso": "2026-08-19T00:36:42+09:00", "published_ts": 1787067402.0, "domain": "sports.yahoo.com", "id": "nba-7", "category": "nba", "category_name": "NBA"}, {"title": "Five Buss siblings 'united' in selling Lakers shares", "link": "https://www.espn.com/nba/story/_/id/49651586/five-buss-siblings-united-decision-sell-lakers-shares", "summary": "Five of the six members of the Buss trust say they are \"united\" in their intention to sell their remaining shares in the Lakers, despite pushback from Jeanie Buss.", "image": null, "source": "ESPN NBA", "feed": "ESPN NBA", "published_iso": "2026-08-18T21:53:06+09:00", "published_ts": 1787057586.0, "domain": "espn.com", "id": "nba-8", "category": "nba", "category_name": "NBA"}, {"title": "Knicks title 'embarrassing' to Nets, owner says", "link": "https://www.espn.com/nba/story/_/id/49648776/knicks-title-run-embarrassing-nets-owner-joe-tsai-says", "summary": "Nets owner Joe Tsai admitted in a recent interview that the Knicks' title run is \"embarrassing\" to his franchise.", "image": null, "source": "ESPN NBA", "feed": "ESPN NBA", "published_iso": "2026-08-18T21:53:06+09:00", "published_ts": 1787057586.0, "domain": "espn.com", "id": "nba-9", "category": "nba", "category_name": "NBA"}, {"title": "Sources: NBA lacks proof Ballmer paid via firms", "link": "https://www.espn.com/nba/story/_/id/49639157/nba-la-clippers-aspiration-investigation-steve-ballmer-kawhi-leonard", "summary": "The NBA has found no evidence showing LA Clippers owner Steve Ballmer funneled money through team sponsors to pay Kawhi Leonard, according to three people with knowledge of discussions between the two sides in recent days.", "image": null, "source": "ESPN NBA", "feed": "ESPN NBA", "published_iso": "2026-08-18T21:53:06+09:00", "published_ts": 1787057586.0, "domain": "espn.com", "id": "nba-10", "category": "nba", "category_name": "NBA"}, {"title": "Jeanie contesting family's sale of stake in Lakers", "link": "https://www.espn.com/nba/story/_/id/49642917/jeanie-buss-contesting-family-vote-sell-stake-lakers", "summary": "Jeanie Buss is contesting a claim from the rest of the Buss family that they are selling the family's remaining stake in the Lakers to new owners Josh Kushner and Bob Iger.", "image": null, "source": "ESPN NBA", "feed": "ESPN NBA", "published_iso": "2026-08-18T21:53:06+09:00", "published_ts": 1787057586.0, "domain": "espn.com", "id": "nba-11", "category": "nba", "category_name": "NBA"}, {"title": "Suns to install NBA's largest exterior video display", "link": "https://www.espn.com/nba/story/_/id/49650144/suns-install-exterior-video-display-ahead-all-star-game", "summary": "The Suns said Tuesday it is installing an LED display on the exterior of Mortgage Matchup Center that will measure 226 feet wide by 41 feet tall.", "image": null, "source": "ESPN NBA", "feed": "ESPN NBA", "published_iso": "2026-08-18T21:53:06+09:00", "published_ts": 1787057586.0, "domain": "espn.com", "id": "nba-12", "category": "nba", "category_name": "NBA"}, {"title": "City rejects proposed vote on Spurs arena funding", "link": "https://www.espn.com/nba/story/_/id/49640967/san-antonio-rejects-proposed-vote-funding-spurs-arena", "summary": "San Antonio's city council voted 6-5 to reject a proposed public vote on the city's $489 million contribution for a new Spurs downtown arena.", "image": null, "source": "ESPN NBA", "feed": "ESPN NBA", "published_iso": "2026-08-18T21:53:06+09:00", "published_ts": 1787057586.0, "domain": "espn.com", "id": "nba-13", "category": "nba", "category_name": "NBA"}, {"title": "💍 KAT, Jordyn Woods tie the knot in Malibu", "link": "https://www.espn.com/nba/story/_/id/49632541/karl-anthony-towns-jordyn-woods-new-york-knicks-malibu-wedding", "summary": "Attendees at the wedding included New York Knicks players and celebrity superfans alike.", "image": null, "source": "ESPN NBA", "feed": "ESPN NBA", "published_iso": "2026-08-18T21:53:06+09:00", "published_ts": 1787057586.0, "domain": "espn.com", "id": "nba-14", "category": "nba", "category_name": "NBA"}, {"title": "Jeanie Buss disputes her family's sale of Lakers stake: What to know about dramatic off", "link": "https://www.cbssports.com/nba/news/buss-family-sells-lakers-stake-ending-era/", "summary": "Jeanie Buss would no longer serve as the Lakers' governor if her family sells its 17.8% ownership stake to Josh Kusher and Bob Iger", "image": "https://sportshub.cbsistatic.com/i/2026/08/17/c3543783-8b16-4a9f-8b59-1959509860ad/jeanie-buss-imagn.png", "source": "court fight", "feed": "CBS Sports NBA", "published_iso": "2026-08-18T20:27:39+09:00", "published_ts": 1787052459.0, "domain": "cbssports.com", "id": "nba-15", "category": "nba", "category_name": "NBA"}, {"title": "Basketball Hall of Fame predictions: Projecting HOF fates for six NBA veterans on the bubble", "link": "https://www.cbssports.com/nba/news/basketball-hall-of-fame-predictions-projecting-hof-fates-six-veterans/", "summary": "After the latest round of Hall of Fame inductions, we're making our best guesses about some current players with borderline cases", "image": "https://sportshub.cbsistatic.com/i/2026/08/18/46cfd923-981f-437d-b49b-1cf0befe1653/rudy-gobert-getty-2.png", "source": "CBS Sports NBA", "feed": "CBS Sports NBA", "published_iso": "2026-08-18T17:27:28+09:00", "published_ts": 1787041648.0, "domain": "cbssports.com", "id": "nba-16", "category": "nba", "category_name": "NBA"}, {"title": "Celtics owner Bill Chisholm says 'best brains in basketball' convinced him to trade Jaylen Brown", "link": "https://www.cbssports.com/nba/news/celtics-bill-chisholm-brad-stevens-jaylen-brown-trade-76ers/", "summary": "Chisholm had trepidation, but Brad Stevens and Boston's front office had 'conviction' about trading Brown, he said", "image": "https://sportshub.cbsistatic.com/i/2026/08/18/be04352e-0d8c-40d7-bd65-48eef440ffc2/chisholm-stevens.jpg", "source": "CBS Sports NBA", "feed": "CBS Sports NBA", "published_iso": "2026-08-18T16:43:48+09:00", "published_ts": 1787039028.0, "domain": "cbssports.com", "id": "nba-17", "category": "nba", "category_name": "NBA"}, {"title": "[표] 여자프로농구 2026", "link": "https://www.yna.co.kr/view/AKR20260819140300007", "summary": "◇ 2026-2027 한국여자농구연맹(WKBL) 신인선수 드래프트 결과", "image": "https://r.yna.co.kr/global/home/v01/img/yonhapnews_logo_1200x800_kr01.jpg", "source": "2027 신인 드래프트 결과", "feed": "연합뉴스 스포츠", "published_iso": "2026-08-19T07:37:25+09:00", "published_ts": 1787092645.0, "domain": "yna.co.kr", "id": "sports-0", "category": "sports", "category_name": "스포츠"}, {"title": "여자농구 신한은행, 드래프트 1순위로 재일교포 가네다 지명(종합)", "link": "https://www.yna.co.kr/view/AKR20260819126251007", "summary": "(청주=연합뉴스) 오명언 기자 = 여자프로농구 인천 신한은행이 신인 드래프트 전체 1순위로 일본 W리그에서 검증받은 외국 국적 동포 가네다 마나...", "image": "https://img.yna.co.kr/photo/yna/YH/2026/08/19/PYH2026081917010006400_P2.jpg", "source": "연합뉴스 스포츠", "feed": "연합뉴스 스포츠", "published_iso": "2026-08-19T07:25:37+09:00", "published_ts": 1787091937.0, "domain": "yna.co.kr", "id": "sports-1", "category": "sports", "category_name": "스포츠"}, {"title": "\"韓 축구 초대박 호재!\" 맨유, '괴물 수비수' 김민재 향한 관심은 팩트…'KIM, 바이에른 뮌헨 잔류 선택 가닥'", "link": "https://www.chosun.com/sports/world-football/2026/08/19/HE3DAYRWGNRDAZBQHAZDGYZSHE/", "summary": "맨체스터 유나이티드가 김민재를 영입 대상 명단에 올리고 지속적인 관심을 보이고 있습니다. 그러나 선수 본인이 현재 소속팀 바이에른 뮌헨에서의 역할에 만족하고 있어 잔류할 것으로 보이며, 구단 역시 챔피언스리그 우승을 위해 김민재를 팀의 핵심 전력으로 판단하고 있습니다.", "image": "https://www.chosun.com/resizer/v2/HE3GGOBUMU4TGYTFMJTDMMBQGQ.jpg?auth=85efebce97cfb4b93e869d0d92bfb1299751458b0d88f0fdae81bc48d948559e\u0026width=700\u0026height=367\u0026smart=true", "source": "조선일보", "feed": "해외파 축구", "published_iso": "2026-08-19T06:58:00+09:00", "published_ts": 1787090280.0, "domain": "chosun.com", "id": "sports-2", "category": "sports", "category_name": "스포츠"}, {"title": "35년간 독일 유도대표팀 이끈 건축학도…한호산씨 별세", "link": "https://www.yna.co.kr/view/AKR20260819129700704", "summary": "(서울=연합뉴스) 이충원 기자 = 1965년부터 2000년까지 35년간 독일 유도 대표팀 코치(감독)를 맡아 각종 국제대회에서 56개의 금메달을...", "image": "https://img.yna.co.kr/photo/yna/YH/2010/07/06/PYH2010070600520006900_P2.jpg", "source": "연합뉴스 스포츠", "feed": "연합뉴스 스포츠", "published_iso": "2026-08-19T06:49:44+09:00", "published_ts": 1787089784.0, "domain": "yna.co.kr", "id": "sports-3", "category": "sports", "category_name": "스포츠"}, {"title": "남자농구 대표팀, 9월 수원서 필리핀과 두 차례 평가전", "link": "https://www.yna.co.kr/view/AKR20260819127200007", "summary": "(서울=연합뉴스) 안홍석 기자 = 남자농구 국가대표팀이 9월 수원에서 필리핀과 두 차례 평가전을 치른다.", "image": "https://img.yna.co.kr/etc/inner/KR/2026/08/19/AKR20260819127200007_01_i_P2.jpg", "source": "연합뉴스 스포츠", "feed": "연합뉴스 스포츠", "published_iso": "2026-08-19T06:37:02+09:00", "published_ts": 1787089022.0, "domain": "yna.co.kr", "id": "sports-4", "category": "sports", "category_name": "스포츠"}, {"title": "여자농구 신한은행, 드래프트 1순위로 재일교포 가네다 지명", "link": "https://www.yna.co.kr/view/AKR20260819126200007", "summary": "(청주=연합뉴스) 오명언 기자 = 여자프로농구 인천 신한은행이 신인 드래프트 전체 1순위로 일본 W리그에서 검증받은 외국 국적 동포 가네다 마나...", "image": "https://img.yna.co.kr/photo/yna/YH/2026/08/19/PYH2026081912930006400_P2.jpg", "source": "연합뉴스 스포츠", "feed": "연합뉴스 스포츠", "published_iso": "2026-08-19T06:30:57+09:00", "published_ts": 1787088657.0, "domain": "yna.co.kr", "id": "sports-5", "category": "sports", "category_name": "스포츠"}, {"title": "이정후 이틀간 재충전…송성문·김하성은 연이틀 벤치", "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE42dEltNWxwQXhJNnZ2TlFKaWx0UWFFYWdmNm5uVjhaM1c0dEJhTUpnakRTNlhJZFlZQ1l2Y3M3R0NOS2E0d201ZHZVRnhrX21HQ0RLNnF6cUJ1ZHIzck1RUnY1aXVGZWZSbm85QnV3?oc=5", "summary": "", "image": null, "source": "알파경제", "feed": "MLB 코리안리거", "published_iso": "2026-08-19T06:28:53+09:00", "published_ts": 1787088533.0, "domain": "news.google.com", "id": "sports-6", "category": "sports", "category_name": "스포츠"}, {"title": "광주·전남체육회 해산 후 통합…회장 12월 선출(종합)", "link": "https://www.yna.co.kr/view/AKR20260819115951054", "summary": "(전남광주=연합뉴스) 박철홍 기자 = 광주시체육회와 전남도체육회가 각자 해산한 뒤 전남광주통합특별시체육회로 거듭난다.", "image": "https://img.yna.co.kr/etc/inner/KR/2026/08/19/AKR20260819115951054_01_i_P2.jpg", "source": "연합뉴스 스포츠", "feed": "연합뉴스 스포츠", "published_iso": "2026-08-19T06:25:16+09:00", "published_ts": 1787088316.0, "domain": "yna.co.kr", "id": "sports-7", "category": "sports", "category_name": "스포츠"}, {"title": "AT마드리드 이강인 활약상, WSC Sports AI로 더 빠르게 만난다", "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFA5aHpCa0FXX1BHelhWTnNPSWhzd2NuQXA3QldxZzFhbkQ1XzU2WGs1RG1FVEhwZlpRY1V6QjVZVWg2c1hELUpFcFhVWF9iOF9JaGRNY2xYZVpvbmRTbkQ4b3NBSzdnOUF2?oc=5", "summary": "", "image": null, "source": "녹색경제신문", "feed": "해외파 축구", "published_iso": "2026-08-19T05:49:47+09:00", "published_ts": 1787086187.0, "domain": "news.google.com", "id": "sports-8", "category": "sports", "category_name": "스포츠"}, {"title": "\"내쫓으니 토트넘 강해졌다\" 미운털 박혀 손흥민때랑 천지차이…\"640억 매각 충분한 금액\"→주장이 감정 통제 못해", "link": "https://www.sportschosun.com/football/2026-08-19/202608190100111670007088", "summary": "같은 토트넘 홋스퍼의 주장이지만, 구단을 떠나는 것에 대한 반응은 천지 차이다. 손흥민은 박수를 받으며 나갔지만, 크리스티안 로메로는 쫓겨나듯 팀을 떠났다.", "image": "https://www.sportschosun.com/article/html/2026/08/19/2026081901001116700070881_w.jpg", "source": "스포츠조선", "feed": "손흥민", "published_iso": "2026-08-19T05:20:50+09:00", "published_ts": 1787084450.0, "domain": "sportschosun.com", "id": "sports-9", "category": "sports", "category_name": "스포츠"}, {"title": "`심기일전` 삼성 라이온즈의 이승현, 선발 복귀", "link": "https://www.imaeil.com/page/view/2026081910393030237", "summary": "삼성 라이온즈의 이승현. 삼성 제공...", "image": "https://www.imaeil.com/photos/2026/08/19/2026081914033372019_l.jpg", "source": "매일신문", "feed": "삼성 라이온즈", "published_iso": "2026-08-19T05:07:19+09:00", "published_ts": 1787083639.0, "domain": "imaeil.com", "id": "sports-10", "category": "sports", "category_name": "스포츠"}, {"title": "‘쉬면 펄펄 나는’ 이정후, 샌프란시스코 ‘리빌딩’ 중심", "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBybFU2SlNSbGJtQ0d2TS1OVDZVdjF5MEMzNkpidm9ZTjdkLWx0SFloRm9WOWdRbGpZdEJkaEM3R2VnZWN0V2V3MVZHbnJPLWhkbktDTmxYLXZqLWZPOVZmeVlSRmJJZDdWME5fSE9R?oc=5", "summary": "", "image": null, "source": "아시아투데이", "feed": "MLB 코리안리거", "published_iso": "2026-08-19T05:01:14+09:00", "published_ts": 1787083274.0, "domain": "news.google.com", "id": "sports-11", "category": "sports", "category_name": "스포츠"}, {"title": "무득점 이어지는 손흥민... MLS ‘혹사 일정’ 때문?", "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1ka2EzX2NOajk3ZFBhZS1xaU5kMFNnNjZzS1AtTThraWFFQl9HVkxTV2xGX0RZaUIwMGVrRE0wa3ZIUU1ZVjlQVWpQT0hKUnIwdXRkcjJHYkUwOF91TjJvWGl4VTd3bHo2cmIwYWd4OA?oc=5", "summary": "", "image": null, "source": "stnsports.co.kr", "feed": "손흥민", "published_iso": "2026-08-19T04:44:45+09:00", "published_ts": 1787082285.0, "domain": "news.google.com", "id": "sports-12", "category": "sports", "category_name": "스포츠"}, {"title": "이강인 20일 라리가 데뷔전…AT 마드리드, 말라가와 시즌 첫 경기", "link": "https://www.hani.co.kr/arti/sports/soccer/1273560.html", "summary": "어떤 포지션에서 얼마나 뛸까. 지난달 25일 스페인 아틀레티코 마드리드(AT 마드리드)로 이적한 이강인이 20일 오전 4시(한국시각) 라리가 데뷔전을 치른다. AT 마드리드는 스페인 마드리드의 리야드 에어 메트로폴리타노에서 말라가와 2026~2027시즌 스페인 라리가", "image": "https://flexible.img.hani.co.kr/flexible/normal/700/486/imgdb/original/2026/0819/20260819501572.webp", "source": "한겨레", "feed": "해외파 축구", "published_iso": "2026-08-19T03:35:00+09:00", "published_ts": 1787078100.0, "domain": "hani.co.kr", "id": "sports-13", "category": "sports", "category_name": "스포츠"}, {"title": "‘불교서적과 팔스윙 변화’ 삼성 좌완 이승현의 부활 포인트…“내일은 없다, 오늘만 산다” [SD 베이스볼 피플]", "link": "https://v.daum.net/v/20260819121351871", "summary": "삼성 좌투수 이승현은 시즌 초반의 아쉬움을 딛고 부활을 알렸다. 어렵게 찾아온 선발 기회를 놓치지 않겠다는 각오다. 사진제공｜삼성 라이온즈 [대구=스포츠동아 강산 기자] 삼성 라이온즈 좌투수 이승현(24)의 올 시즌 초반은 악몽 그 자체였다. 경쟁을 통해 5선발 자리를 꿰찼으나 실망만 안겼다. 출발은 좋았다. 4월 2일 대구 두산 베어스전서 5이닝 동안", "image": "https://img1.daumcdn.net/thumb/S1200x630/?fname=https://t1.daumcdn.net/news/202608/19/sportsdonga/20260819121357672kcvd.jpg", "source": "v.daum.net", "feed": "삼성 라이온즈", "published_iso": "2026-08-19T03:13:51+09:00", "published_ts": 1787076831.0, "domain": "v.daum.net", "id": "sports-14", "category": "sports", "category_name": "스포츠"}, {"title": "[MLB] 이정후 3주 만에 휴식...송성문·김하성 이틀 연속 결장", "link": "https://www.newspim.com/news/view/20260819000623", "summary": "[서울=뉴스핌] 박상욱 기자 = 이정후(샌프란시스코 자이언츠)가 17경기 연속 출전을 마치고 약 3주 만에 휴식을 취했다.이정후는 19일(한국시간) 미국 오하이오주 클리블랜드 프로그레시브필드에서 열린 클리블랜드 가디언스와 원정경기에 출전하지 않았다. 선발 라인업에서 제", "image": "https://img.newspim.com/news/2026/08/19/2608191205315740_172_tc.jpg", "source": "뉴스핌", "feed": "MLB 코리안리거", "published_iso": "2026-08-19T03:06:00+09:00", "published_ts": 1787076360.0, "domain": "newspim.com", "id": "sports-15", "category": "sports", "category_name": "스포츠"}, {"title": "손흥민, 좋은 기억 있는 콜로라도 상대로 5경기 만에 득점포 조준", "link": "https://v.daum.net/v/20260819115449028", "summary": "(서울=뉴스1) 김도용 기자 = 미국 메이저리그사커(MLS) LA FC의 손흥민이 지난해 골을 기록했던 콜로라도 래피즈를 상대로 득점포 재가동에 나선다. LA FC는 20일 오전 10시 30분(한국시간) 미국 콜로라도주 커머스시티의 딕스 스포팅 굿즈 파크에서 콜로라도와 2026 MLS 정규리그 원정 경기를 치른다. 손흥민에게 콜로라도는 좋은 기억이 있는", "image": "https://img1.daumcdn.net/thumb/S1200x630/?fname=https://t1.daumcdn.net/news/202608/19/NEWS1/20260819115450622nhti.jpg", "source": "v.daum.net", "feed": "손흥민", "published_iso": "2026-08-19T02:54:49+09:00", "published_ts": 1787075689.0, "domain": "v.daum.net", "id": "sports-16", "category": "sports", "category_name": "스포츠"}, {"title": "“손흥민? 매 경기 뛰어야지. 그런데 손흥민? 계속 뛰면 경기력 떨어지겠지” 오락가락하는 LAFC 감독", "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBDUi1IaFA1enB6WmJpR0FrWnlMZTVzQ0Q4cUYyTERBbVl5X3I0YnNlTjdZcTk2eVFIZVpGdXl5ZUVCbUwwaGlXYndOWmpuQTBLZTc2TW5ta0lDQUZMRTYydnc2SGwzVzBvMkFPc2JGbEs?oc=5", "summary": "", "image": null, "source": "footballist.co.kr", "feed": "손흥민", "published_iso": "2026-08-19T02:51:24+09:00", "published_ts": 1787075484.0, "domain": "news.google.com", "id": "sports-17", "category": "sports", "category_name": "스포츠"}], "headline_ids": ["korea_economy-0", "korea_economy-1", "sports-0", "sports-1", "global_economy-0"], "keywords": [{"keyword": "혼다 마린", "traffic": "1000+", "link": "https://v.daum.net/v/20260818102746887", "rank": 1}, {"keyword": "이호선 상담소", "traffic": "5000+", "link": "https://www.donga.com/news/Culture/article/all/20260819/134501376/2", "rank": 2}, {"keyword": "승무원", "traffic": "200+", "link": "https://www.hankyung.com/article/202608198621P", "rank": 3}, {"keyword": "band", "traffic": "100+", "link": "https://www.rollingstone.com/music/music-news/zz-top-frank-beard-health-show-cancellation-1235606586/", "rank": 4}, {"keyword": "우성빈", "traffic": "200+", "link": "https://www.news1.kr/local/busan-gyeongnam/6261701", "rank": 5}, {"keyword": "백성현", "traffic": "200+", "link": "https://www.newsis.com/view/NISX20260819_0003754470", "rank": 6}, {"keyword": "경제위기", "traffic": "100+", "link": "https://m.ytn.co.kr/news_view.php?key=202608190928451888\u0026s_mcd=0104", "rank": 7}, {"keyword": "전국장애인차별철폐연대", "traffic": "200+", "link": "https://www.yna.co.kr/view/PYH20260818026800013", "rank": 8}, {"keyword": "조태용", "traffic": "200+", "link": "https://news.jtbc.co.kr/article/NB12314011", "rank": 9}, {"keyword": "이의리", "traffic": "1000+", "link": "https://www.osen.co.kr/article/G1112859639", "rank": 10}, {"keyword": "SK하이닉스 자사주 소각", "traffic": "", "link": "https://search.naver.com/search.naver?query=SK%ED%95%98%EC%9D%B4%EB%8B%89%EC%8A%A4%20%EC%9E%90%EC%82%AC%EC%A3%BC%20%EC%86%8C%EA%B0%81", "rank": 11}, {"keyword": "홍민기 강아지 자랑 귀여워", "traffic": "", "link": "https://search.naver.com/search.naver?query=%ED%99%8D%EB%AF%BC%EA%B8%B0%20%EA%B0%95%EC%95%84%EC%A7%80%20%EC%9E%90%EB%9E%91%20%EA%B7%80%EC%97%AC%EC%9B%8C", "rank": 12}, {"keyword": "발언하는 한성숙 국무총리", "traffic": "", "link": "https://search.naver.com/search.naver?query=%EB%B0%9C%EC%96%B8%ED%95%98%EB%8A%94%20%ED%95%9C%EC%84%B1%EC%88%99%20%EA%B5%AD%EB%AC%B4%EC%B4%9D%EB%A6%AC", "rank": 13}, {"keyword": "용인 마북근린공원 정비", "traffic": "", "link": "https://search.naver.com/search.naver?query=%EC%9A%A9%EC%9D%B8%20%EB%A7%88%EB%B6%81%EA%B7%BC%EB%A6%B0%EA%B3%B5%EC%9B%90%20%EC%A0%95%EB%B9%84", "rank": 14}, {"keyword": "앳하트 3-4 세대 연결", "traffic": "", "link": "https://search.naver.com/search.naver?query=%EC%95%B3%ED%95%98%ED%8A%B8%203-4%20%EC%84%B8%EB%8C%80%20%EC%97%B0%EA%B2%B0", "rank": 15}, {"keyword": "대한항공 인천 멜버른", "traffic": "", "link": "https://search.naver.com/search.naver?query=%EB%8C%80%ED%95%9C%ED%95%AD%EA%B3%B5%20%EC%9D%B8%EC%B2%9C%20%EB%A9%9C%EB%B2%84%EB%A5%B8", "rank": 16}, {"keyword": "전국 집중호우 피해", "traffic": "", "link": "https://search.naver.com/search.naver?query=%EC%A0%84%EA%B5%AD%20%EC%A7%91%EC%A4%91%ED%98%B8%EC%9A%B0%20%ED%94%BC%ED%95%B4", "rank": 17}, {"keyword": "2026 을지연습 테러 대응 훈련", "traffic": "", "link": "https://search.naver.com/search.naver?query=2026%20%EC%9D%84%EC%A7%80%EC%97%B0%EC%8A%B5%20%ED%85%8C%EB%9F%AC%20%EB%8C%80%EC%9D%91%20%ED%9B%88%EB%A0%A8", "rank": 18}]}</script>
+<script>
+(function () {
+  'use strict'
+
+  var DATA = JSON.parse(document.getElementById('news-data').textContent)
+  var ITEMS = DATA.items || []
+  var CATS = DATA.categories || []
+  var byId = {}
+  ITEMS.forEach(function (it) { byId[it.id] = it })
+
+  var state = { tab: 'home', q: '' }
+  var main = document.getElementById('main')
+
+  /* ---------- 유틸 ---------- */
+  function esc (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    })
+  }
+
+  function ago (iso) {
+    if (!iso) return ''
+    var d = new Date(iso)
+    if (isNaN(d)) return ''
+    var m = Math.floor((Date.now() - d.getTime()) / 60000)
+    if (m < 1) return '방금'
+    if (m < 60) return m + '분 전'
+    if (m < 1440) return Math.floor(m / 60) + '시간 전'
+    if (m < 10080) return Math.floor(m / 1440) + '일 전'
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'
+  }
+
+  var ICONS = { korea_economy: '📈', global_economy: '🌍', ai_news: '🤖', nba: '🏀', sports: '⚾' }
+  function icon (id) { return ICONS[id] || '📰' }
+
+  function catName (id) {
+    for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i].name
+    return '뉴스'
+  }
+
+  function thumb (it, tag) {
+    if (!it.image) {
+      return '<div class="ph">' + icon(it.category) + '</div>' +
+        (tag ? '<span class="tag">' + esc(tag) + '</span>' : '')
+    }
+    return '<img src="' + esc(it.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" ' +
+      'onerror="this.parentNode.innerHTML=\'<div class=&quot;ph&quot;>' + icon(it.category) + '</div>\'">' +
+      (tag ? '<span class="tag">' + esc(tag) + '</span>' : '')
+  }
+
+  /* ---------- 카드 ---------- */
+  function cardHTML (it) {
+    return '<article class="card" data-id="' + esc(it.id) + '" tabindex="0">' +
+      '<div class="thumb">' + thumb(it, catName(it.category)) + '</div>' +
+      '<div class="card-body">' +
+        '<h3>' + esc(it.title) + '</h3>' +
+        (it.summary ? '<p>' + esc(it.summary) + '</p>' : '<p></p>') +
+        '<div class="meta"><span class="src">' + esc(it.source) + '</span>' +
+          (it.published_iso ? '<span class="dot"></span><span>' + ago(it.published_iso) + '</span>' : '') +
+          '<span class="go">자세히 →</span>' +
+        '</div>' +
+      '</div></article>'
+  }
+
+  function listHTML (items) {
+    return '<div class="list">' + items.map(function (it, i) {
+      return '<div class="li" data-id="' + esc(it.id) + '">' +
+        '<span class="n">' + (i + 1) + '</span><div style="min-width:0">' +
+        '<div class="t">' + esc(it.title) + '</div>' +
+        '<div class="s">' + esc(it.source) + (it.published_iso ? ' · ' + ago(it.published_iso) : '') + '</div>' +
+        '</div></div>'
+    }).join('') + '</div>'
+  }
+
+  /* ---------- 헤드라인 ---------- */
+  function headlineHTML () {
+    var ids = DATA.headline_ids || []
+    var hs = ids.map(function (id) { return byId[id] }).filter(Boolean)
+    if (hs.length < 3) {
+      hs = ITEMS.filter(function (i) { return i.image }).slice(0, 5)
+    }
+    if (!hs.length) return ''
+    var top = hs[0]
+    var subs = hs.slice(1, 3)
+    var html = '<section class="headline">' +
+      '<div class="hero" data-id="' + esc(top.id) + '">' + thumb(top) + '<div class="veil"></div>' +
+        '<div class="txt"><span class="badge">HEADLINE</span>' +
+        '<h2>' + esc(top.title) + '</h2>' +
+        (top.summary ? '<p>' + esc(top.summary) + '</p>' : '') +
+        '</div></div><div class="sub-list">'
+    subs.forEach(function (s) {
+      html += '<div class="sub" data-id="' + esc(s.id) + '">' + thumb(s) + '<div class="veil"></div>' +
+        '<div class="txt"><span class="badge ghost">' + icon(s.category) + ' ' + esc(catName(s.category)) + '</span>' +
+        '<h3>' + esc(s.title) + '</h3></div></div>'
+    })
+    return html + '</div></section>'
+  }
+
+  /* ---------- 렌더 ---------- */
+  function inCat (id) {
+    return ITEMS.filter(function (i) { return i.category === id })
+  }
+
+  function renderHome () {
+    var html = headlineHTML()
+    CATS.forEach(function (c) {
+      var items = inCat(c.id).slice(0, 8)
+      if (!items.length) return
+      html += '<section class="sec" id="sec-' + c.id + '">' +
+        '<div class="sec-head"><h2>' + c.icon + ' ' + esc(c.name) + '</h2>' +
+        '<button class="more" data-tab="' + c.id + '">전체보기 (' + inCat(c.id).length + ')</button></div>' +
+        '<div class="grid">' + items.map(cardHTML).join('') + '</div></section>'
+    })
+    main.innerHTML = html || emptyHTML()
+  }
+
+  function renderCat (id) {
+    var items = inCat(id)
+    var c = CATS.filter(function (x) { return x.id === id })[0] || { name: '뉴스', icon: '📰' }
+    if (!items.length) { main.innerHTML = emptyHTML(); return }
+    var withImg = items.filter(function (i) { return i.image })
+    var noImg = items.filter(function (i) { return !i.image })
+    var html = '<section class="sec"><div class="sec-head"><h2>' + c.icon + ' ' + esc(c.name) +
+      '</h2><span class="stamp">' + items.length + '건</span></div>' +
+      '<div class="grid">' + withImg.map(cardHTML).join('') + '</div></section>'
+    if (noImg.length) {
+      html += '<section class="sec"><div class="sec-head"><h2>📝 더 많은 소식</h2></div>' + listHTML(noImg) + '</section>'
+    }
+    main.innerHTML = html
+  }
+
+  function renderSearch () {
+    var q = state.q.toLowerCase()
+    var hits = ITEMS.filter(function (i) {
+      return (i.title + ' ' + i.summary + ' ' + i.source).toLowerCase().indexOf(q) > -1
+    })
+    main.innerHTML = '<section class="sec"><div class="sec-head"><h2>🔍 "' + esc(state.q) + '" 검색 결과</h2>' +
+      '<span class="stamp">' + hits.length + '건</span></div>' +
+      (hits.length ? '<div class="grid">' + hits.map(cardHTML).join('') + '</div>'
+                   : '<div class="list"><div class="empty">일치하는 기사가 없습니다.</div></div>') +
+      '</section>'
+  }
+
+  function emptyHTML () {
+    return '<div class="list"><div class="empty">표시할 기사가 없습니다.<br>' +
+      '수집 워크플로가 정상 실행됐는지 확인해 주세요.</div></div>'
+  }
+
+  function render () {
+    if (state.q) { renderSearch() } else if (state.tab === 'home') { renderHome() } else { renderCat(state.tab) }
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.classList.toggle('on', !state.q && t.dataset.tab === state.tab)
+    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  /* ---------- 상세 모달 ---------- */
+  var modal = document.getElementById('modal')
+  var sheet = document.getElementById('sheet')
+  var current = null
+
+  function related (it) {
+    return ITEMS.filter(function (x) { return x.category === it.category && x.id !== it.id }).slice(0, 4)
+  }
+
+  function openItem (id) {
+    var it = byId[id]
+    if (!it) return
+    current = it
+    var rel = related(it)
+    var when = it.published_iso ? new Date(it.published_iso) : null
+    var whenTxt = when && !isNaN(when)
+      ? (when.getMonth() + 1) + '월 ' + when.getDate() + '일 ' +
+        String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0') +
+        ' (' + ago(it.published_iso) + ')'
+      : ''
+    sheet.innerHTML =
+      '<div class="sheet-top"><span class="cat">' + icon(it.category) + ' ' + esc(catName(it.category)) + '</span>' +
+        '<span class="sp"></span>' +
+        '<button data-act="copy" title="링크 복사">🔗</button>' +
+        '<button data-close title="닫기">✕</button></div>' +
+      (it.image ? '<img class="sheet-hero" src="' + esc(it.image) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+      '<div class="sheet-body">' +
+        '<h1>' + esc(it.title) + '</h1>' +
+        '<div class="sheet-meta"><span class="chip">📰 ' + esc(it.source) + '</span>' +
+          (it.domain ? '<span class="chip">' + esc(it.domain) + '</span>' : '') +
+          (whenTxt ? '<span class="chip">🕒 ' + esc(whenTxt) + '</span>' : '') +
+        '</div>' +
+        (it.summary ? '<div class="sheet-sum">' + esc(it.summary) + '</div>' : '') +
+        '<p class="sheet-note">※ 기사 본문은 저작권 보호를 위해 원문 사이트에서 제공됩니다. 아래 버튼으로 전문을 확인하세요.</p>' +
+        '<div class="acts">' +
+          '<a class="btn primary" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">원문 기사 전체보기 ↗</a>' +
+          '<button class="btn ghost" data-act="copy">🔗 링크 복사</button>' +
+          '<button class="btn ghost" data-act="share">📤 공유</button>' +
+        '</div>' +
+        (rel.length ? '<div class="rel"><h4>' + esc(catName(it.category)) + ' 관련 기사</h4>' +
+          rel.map(function (r) {
+            return '<div class="rel-i" data-id="' + esc(r.id) + '">' +
+              (r.image ? '<img src="' + esc(r.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' : '<img alt="">') +
+              '<div style="min-width:0"><div class="rel-t">' + esc(r.title) + '</div>' +
+              '<div class="rel-s">' + esc(r.source) + (r.published_iso ? ' · ' + ago(r.published_iso) : '') + '</div></div></div>'
+          }).join('') + '</div>' : '') +
+      '</div>'
+    modal.classList.add('on')
+    document.body.style.overflow = 'hidden'
+    sheet.scrollTop = 0
+  }
+
+  function closeModal () {
+    modal.classList.remove('on')
+    document.body.style.overflow = ''
+    current = null
+  }
+
+  var toastEl = document.getElementById('toast')
+  var toastTimer
+  function toast (msg) {
+    toastEl.textContent = msg
+    toastEl.classList.add('on')
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on') }, 1900)
+  }
+
+  function copyLink () {
+    if (!current) return
+    var done = function () { toast('기사 링크를 복사했습니다') }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(current.link).then(done, function () { toast('복사에 실패했습니다') })
+    } else {
+      var ta = document.createElement('textarea')
+      ta.value = current.link
+      document.body.appendChild(ta); ta.select()
+      try { document.execCommand('copy'); done() } catch (e) { toast('복사에 실패했습니다') }
+      document.body.removeChild(ta)
+    }
+  }
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener('click', function (e) {
+    var closer = e.target.closest('[data-close]')
+    if (closer) { closeModal(); return }
+
+    var act = e.target.closest('[data-act]')
+    if (act) {
+      if (act.dataset.act === 'copy') copyLink()
+      if (act.dataset.act === 'share') {
+        if (navigator.share && current) {
+          navigator.share({ title: current.title, url: current.link }).catch(function () {})
+        } else { copyLink() }
+      }
+      return
+    }
+
+    var more = e.target.closest('[data-tab]')
+    if (more) {
+      state.q = ''
+      document.getElementById('q').value = ''
+      document.getElementById('search').classList.remove('filled')
+      state.tab = more.dataset.tab
+      render()
+      return
+    }
+
+    var hit = e.target.closest('[data-id]')
+    if (hit) { openItem(hit.dataset.id) }
+  })
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('on')) closeModal()
+    if (e.key === 'Enter') {
+      var el = document.activeElement
+      if (el && el.classList && el.classList.contains('card')) openItem(el.dataset.id)
+    }
+    if (e.key === '/' && document.activeElement.id !== 'q') {
+      e.preventDefault()
+      document.getElementById('q').focus()
+    }
+  })
+
+  var qEl = document.getElementById('q')
+  var searchBox = document.getElementById('search')
+  var qTimer
+  qEl.addEventListener('input', function () {
+    searchBox.classList.toggle('filled', !!qEl.value)
+    clearTimeout(qTimer)
+    qTimer = setTimeout(function () { state.q = qEl.value.trim(); render() }, 220)
+  })
+  document.getElementById('clear').addEventListener('click', function () {
+    qEl.value = ''; state.q = ''
+    searchBox.classList.remove('filled')
+    render(); qEl.focus()
+  })
+
+  /* 테마 */
+  var themeBtn = document.getElementById('theme')
+  function applyTheme (t) {
+    document.documentElement.dataset.theme = t
+    themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'
+    try { localStorage.setItem('mb-theme', t) } catch (e) {}
+  }
+  var saved
+  try { saved = localStorage.getItem('mb-theme') } catch (e) {}
+  applyTheme(saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+  themeBtn.addEventListener('click', function () {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
+  })
+
+  /* 맨 위로 */
+  var toTop = document.getElementById('toTop')
+  window.addEventListener('scroll', function () {
+    toTop.classList.toggle('on', window.scrollY > 620)
+  }, { passive: true })
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }) })
+
+  /* ---------- 초기 렌더 ---------- */
+  var tabsEl = document.getElementById('tabs')
+  tabsEl.innerHTML = '<button class="tab on" data-tab="home">🏠 홈</button>' +
+    CATS.map(function (c) {
+      return '<button class="tab" data-tab="' + c.id + '">' + c.icon + ' ' + esc(c.name) +
+        '<span class="cnt">' + c.count + '</span></button>'
+    }).join('')
+
+  var kwEl = document.getElementById('kw')
+  var kws = DATA.keywords || []
+  kwEl.innerHTML = kws.length
+    ? kws.map(function (k) {
+        return '<div class="kw"><span class="r">' + k.rank + '</span>' +
+          '<a href="' + esc(k.link) + '" target="_blank" rel="noopener noreferrer">' + esc(k.keyword) + '</a>' +
+          (k.traffic ? '<span class="tr">' + esc(k.traffic) + '</span>' : '') + '</div>'
+      }).join('')
+    : '<div class="empty">검색어를 불러오지 못했습니다</div>'
+
+  document.getElementById('quick').innerHTML = CATS.map(function (c) {
+    return '<div class="kw"><span class="r">' + c.icon + '</span>' +
+      '<a href="#" data-tab="' + c.id + '">' + esc(c.name) + '</a>' +
+      '<span class="tr">' + c.count + '건</span></div>'
+  }).join('')
+
+  render()
+})()
+</script>
+</body>
+</html>

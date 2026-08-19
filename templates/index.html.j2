@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b57d0">
+<meta name="description" content="매일 아침 8시 자동 업데이트되는 나만의 뉴스 포털">
+<title>MORNING BRIEF · 나만의 뉴스 포털</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📰</text></svg>">
+<style>
+  :root {
+    --brand: #0b57d0;
+    --brand-soft: #e8f0fe;
+    --point: #e8342b;
+    --bg: #f1f3f5;
+    --surface: #ffffff;
+    --surface-2: #f8f9fa;
+    --text: #16181d;
+    --text-2: #5f6570;
+    --text-3: #9aa0aa;
+    --line: #e3e6ea;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.06);
+    --radius: 14px;
+  }
+  html[data-theme='dark'] {
+    --brand: #8ab4f8;
+    --brand-soft: #1c2b45;
+    --point: #ff6b61;
+    --bg: #0e1116;
+    --surface: #171a21;
+    --surface-2: #1e222b;
+    --text: #e8eaed;
+    --text-2: #a3a9b5;
+    --text-3: #767d8a;
+    --line: #272b34;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+      'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5; letter-spacing: -.01em;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* ---------------- 헤더 ---------------- */
+  .topbar { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .row { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+  .top-main { display: flex; align-items: center; gap: 16px; height: 62px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 800; letter-spacing: -.03em; flex-shrink: 0; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--brand), #7b3fe4); color: #fff; display: grid; place-items: center; font-size: 15px; }
+  .logo b { color: var(--brand); }
+  .search { flex: 1; max-width: 420px; margin-left: auto; position: relative; }
+  .search input {
+    width: 100%; height: 40px; padding: 0 40px 0 38px; font-size: 14px;
+    background: var(--surface-2); border: 1px solid transparent; border-radius: 999px;
+    color: var(--text); outline: none; transition: .18s;
+  }
+  .search input:focus { background: var(--surface); border-color: var(--brand); }
+  .search input::placeholder { color: var(--text-3); }
+  .search .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 14px; }
+  .search .clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; color: var(--text-3); display: none; }
+  .search.filled .clear { display: block; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+  .icon-btn:hover { background: var(--surface-2); }
+  .stamp { font-size: 12px; color: var(--text-2); background: var(--surface-2); padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+
+  /* ---------------- 카테고리 탭 ---------------- */
+  .tabs { border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs-inner { display: flex; gap: 4px; max-width: 1280px; margin: 0 auto; padding: 0 14px; }
+  .tab {
+    position: relative; padding: 13px 14px; font-size: 15px; font-weight: 600;
+    color: var(--text-2); white-space: nowrap; transition: color .15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.on { color: var(--brand); }
+  .tab.on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--brand); }
+  .tab .cnt { font-size: 11px; color: var(--text-3); margin-left: 3px; font-weight: 500; }
+
+  /* ---------------- 레이아웃 ---------------- */
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px; display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 28px; align-items: start; }
+  @media (max-width: 1024px) { .wrap { grid-template-columns: minmax(0,1fr); } }
+
+  /* ---------------- 헤드라인 ---------------- */
+  .headline { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; margin-bottom: 34px; }
+  @media (max-width: 720px) { .headline { grid-template-columns: 1fr; } }
+  .hero { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 380px; background: #222; cursor: pointer; box-shadow: var(--shadow); }
+  .hero img, .sub img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .hero:hover img, .sub:hover img { transform: scale(1.04); }
+  .hero .veil, .sub .veil { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.42) 42%, rgba(0,0,0,0) 72%); }
+  .hero .txt { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px; color: #fff; }
+  .hero h2 { font-size: 27px; font-weight: 800; line-height: 1.3; letter-spacing: -.03em; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+  .hero p { margin-top: 9px; font-size: 14px; color: rgba(255,255,255,.86); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sub-list { display: grid; grid-template-rows: repeat(2, 1fr); gap: 14px; }
+  .sub { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 183px; background: #222; cursor: pointer; box-shadow: var(--shadow); }
+  .sub .txt { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px; color: #fff; }
+  .sub h3 { font-size: 15px; font-weight: 700; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 6px; background: var(--point); color: #fff; margin-bottom: 9px; }
+  .badge.ghost { background: rgba(255,255,255,.2); backdrop-filter: blur(6px); }
+
+  /* ---------------- 섹션 ---------------- */
+  .sec { margin-bottom: 38px; scroll-margin-top: 120px; }
+  .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .sec-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
+  .sec-head .more { margin-left: auto; font-size: 13px; color: var(--text-2); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); }
+  .sec-head .more:hover { background: var(--surface-2); color: var(--brand); border-color: var(--brand); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: transparent; }
+  .card:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .thumb { position: relative; aspect-ratio: 16/9; background: var(--surface-2); overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .card:hover .thumb img { transform: scale(1.05); }
+  .thumb .tag { position: absolute; top: 9px; left: 9px; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,.62); color: #fff; backdrop-filter: blur(6px); }
+  .ph { width: 100%; height: 100%; display: grid; place-items: center; font-size: 34px; opacity: .5; }
+  .card-body { padding: 14px 15px 12px; display: flex; flex-direction: column; flex: 1; }
+  .card h3 { font-size: 15.5px; font-weight: 700; line-height: 1.42; letter-spacing: -.02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card p { margin-top: 7px; font-size: 13px; color: var(--text-2); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+  .meta { display: flex; align-items: center; gap: 7px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--text-3); }
+  .meta .src { color: var(--text-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta .dot { width: 2px; height: 2px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; }
+  .meta .go { margin-left: auto; color: var(--brand); font-weight: 600; white-space: nowrap; }
+
+  /* 리스트형(텍스트 전용) */
+  .list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .li { display: flex; gap: 12px; padding: 13px 16px; cursor: pointer; border-bottom: 1px solid var(--line); }
+  .li:last-child { border-bottom: 0; }
+  .li:hover { background: var(--surface-2); }
+  .li .n { font-size: 13px; font-weight: 800; color: var(--brand); width: 18px; flex-shrink: 0; }
+  .li .t { font-size: 14.5px; font-weight: 600; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .li .s { font-size: 11.5px; color: var(--text-3); margin-top: 3px; }
+
+  /* ---------------- 사이드 ---------------- */
+  .side { position: sticky; top: 128px; display: flex; flex-direction: column; gap: 16px; }
+  @media (max-width: 1024px) { .side { position: static; } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .panel-h { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; padding-bottom: 11px; margin-bottom: 4px; border-bottom: 2px solid var(--text); }
+  .panel-h small { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--text-3); }
+  .kw { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .kw:last-child { border-bottom: 0; }
+  .kw .r { font-weight: 800; width: 20px; font-size: 13px; color: var(--text-3); flex-shrink: 0; }
+  .kw:nth-child(-n+4) .r { color: var(--point); }
+  .kw a { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .kw a:hover { color: var(--brand); text-decoration: underline; }
+  .kw .tr { font-size: 10.5px; color: var(--text-3); background: var(--surface-2); padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+  .empty { padding: 18px 0; font-size: 13px; color: var(--text-3); text-align: center; }
+
+  /* ---------------- 상세 모달 ---------------- */
+  .modal { position: fixed; inset: 0; z-index: 200; display: none; }
+  .modal.on { display: block; }
+  .backdrop { position: absolute; inset: 0; background: rgba(10,12,16,.62); backdrop-filter: blur(3px); animation: fade .2s ease; }
+  .sheet {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: min(760px, calc(100vw - 32px)); max-height: min(88vh, 900px);
+    background: var(--surface); border-radius: 18px; overflow: hidden auto;
+    box-shadow: 0 24px 70px rgba(0,0,0,.34); animation: pop .22s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes fade { from { opacity: 0 } }
+  @keyframes pop { from { opacity: 0; transform: translate(-50%,-46%) scale(.97) } }
+  .sheet-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .sheet-top .cat { font-size: 12px; font-weight: 700; color: #fff; background: var(--brand); padding: 5px 10px; border-radius: 6px; }
+  .sheet-top .sp { flex: 1; }
+  .sheet-top button { width: 34px; height: 34px; border-radius: 9px; font-size: 16px; color: var(--text-2); }
+  .sheet-top button:hover { background: var(--surface-2); color: var(--text); }
+  .sheet-hero { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: var(--surface-2); }
+  .sheet-body { padding: 22px 26px 26px; }
+  @media (max-width: 560px) { .sheet-body { padding: 18px 18px 22px; } }
+  .sheet-body h1 { font-size: 24px; font-weight: 800; line-height: 1.35; letter-spacing: -.03em; }
+  .sheet-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--text-2); }
+  .sheet-meta .chip { background: var(--surface-2); padding: 5px 10px; border-radius: 6px; }
+  .sheet-sum { margin-top: 18px; padding: 16px 18px; background: var(--surface-2); border-left: 3px solid var(--brand); border-radius: 0 10px 10px 0; font-size: 15px; line-height: 1.72; color: var(--text); }
+  .sheet-note { margin-top: 12px; font-size: 12px; color: var(--text-3); line-height: 1.6; }
+  .acts { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; height: 46px; padding: 0 20px; border-radius: 11px; font-size: 15px; font-weight: 700; border: 1px solid var(--line); transition: .15s; }
+  .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); flex: 1; justify-content: center; min-width: 220px; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost:hover { background: var(--surface-2); }
+  .rel { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .rel h4 { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+  .rel-i { display: flex; gap: 11px; padding: 9px 0; cursor: pointer; align-items: center; }
+  .rel-i:hover .rel-t { color: var(--brand); }
+  .rel-i img { width: 78px; height: 52px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--surface-2); }
+  .rel-t { font-size: 13.5px; font-weight: 600; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rel-s { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+
+  .toast { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); font-size: 13.5px; font-weight: 600; padding: 12px 20px; border-radius: 999px; opacity: 0; pointer-events: none; transition: .25s; z-index: 300; }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .foot { border-top: 1px solid var(--line); background: var(--surface); padding: 26px 20px 40px; text-align: center; font-size: 12.5px; color: var(--text-3); line-height: 1.9; }
+  .to-top { position: fixed; right: 24px; bottom: 24px; width: 46px; height: 46px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); display: grid; place-items: center; font-size: 17px; opacity: 0; pointer-events: none; transition: .2s; z-index: 40; }
+  .to-top.on { opacity: 1; pointer-events: auto; }
+
+  /* ---------------- 모바일 ---------------- */
+  @media (max-width: 720px) {
+    .row { padding: 0 14px; }
+    .top-main { height: 56px; gap: 10px; }
+    .logo { font-size: 17px; }
+    .logo-mark { width: 27px; height: 27px; font-size: 14px; }
+    .stamp { display: none; }
+    .search { max-width: none; }
+    .search input { height: 36px; font-size: 13.5px; }
+    .wrap { padding: 16px 14px 48px; gap: 20px; }
+    .tabs-inner { padding: 0 8px; }
+    .tab { padding: 11px 10px; font-size: 14px; }
+    .hero { min-height: 260px; }
+    .hero h2 { font-size: 21px; }
+    .hero .txt { padding: 18px; }
+    .sub { min-height: 150px; }
+    .sec-head h2 { font-size: 18px; }
+    .grid { grid-template-columns: 1fr; gap: 12px; }
+    .sheet-body h1 { font-size: 20px; }
+    .btn.primary { min-width: 100%; }
+    .to-top { right: 14px; bottom: 16px; }
+  }
+  @media (max-width: 400px) { .logo span:not(.logo-mark) { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="row top-main">
+    <a href="./" class="logo"><span class="logo-mark">📰</span>MORNING<b>BRIEF</b></a>
+    <div class="search" id="search">
+      <span class="ico">🔍</span>
+      <input id="q" type="search" placeholder="기사 제목·언론사 검색" autocomplete="off">
+      <button class="clear" id="clear" aria-label="검색어 지우기">✕</button>
+    </div>
+    <span class="stamp" id="stamp">{{ updated_label }}</span>
+    <button class="icon-btn" id="theme" aria-label="테마 전환">🌙</button>
+  </div>
+  <nav class="tabs"><div class="tabs-inner" id="tabs"></div></nav>
+</header>
+
+<div class="wrap">
+  <main id="main"></main>
+  <aside class="side">
+    <div class="panel">
+      <div class="panel-h">🔥 어제의 인기 검색어 <small>TOP 20</small></div>
+      <div id="kw"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h">🗂 카테고리 바로가기</div>
+      <div id="quick"></div>
+    </div>
+  </aside>
+</div>
+
+<footer class="foot">
+  매일 아침 <b>08:00 KST</b> 자동 수집 · 갱신 &nbsp;|&nbsp; 최종 업데이트 {{ updated_label }}<br>
+  모든 기사의 저작권은 해당 언론사에 있으며, 제목과 요약만 인용하고 본문은 원문 링크로 연결합니다.
+</footer>
+
+<button class="to-top" id="toTop" aria-label="맨 위로">↑</button>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="backdrop" data-close></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script id="news-data" type="application/json">{{ payload_json|safe }}</script>
+<script>
+(function () {
+  'use strict'
+
+  var DATA = JSON.parse(document.getElementById('news-data').textContent)
+  var ITEMS = DATA.items || []
+  var CATS = DATA.categories || []
+  var byId = {}
+  ITEMS.forEach(function (it) { byId[it.id] = it })
+
+  var state = { tab: 'home', q: '' }
+  var main = document.getElementById('main')
+
+  /* ---------- 유틸 ---------- */
+  function esc (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    })
+  }
+
+  function ago (iso) {
+    if (!iso) return ''
+    var d = new Date(iso)
+    if (isNaN(d)) return ''
+    var m = Math.floor((Date.now() - d.getTime()) / 60000)
+    if (m < 1) return '방금'
+    if (m < 60) return m + '분 전'
+    if (m < 1440) return Math.floor(m / 60) + '시간 전'
+    if (m < 10080) return Math.floor(m / 1440) + '일 전'
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'
+  }
+
+  var ICONS = { korea_economy: '📈', global_economy: '🌍', ai_news: '🤖', nba: '🏀', sports: '⚾' }
+  function icon (id) { return ICONS[id] || '📰' }
+
+  function catName (id) {
+    for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i].name
+    return '뉴스'
+  }
+
+  function thumb (it, tag) {
+    if (!it.image) {
+      return '<div class="ph">' + icon(it.category) + '</div>' +
+        (tag ? '<span class="tag">' + esc(tag) + '</span>' : '')
+    }
+    return '<img src="' + esc(it.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" ' +
+      'onerror="this.parentNode.innerHTML=\'<div class=&quot;ph&quot;>' + icon(it.category) + '</div>\'">' +
+      (tag ? '<span class="tag">' + esc(tag) + '</span>' : '')
+  }
+
+  /* ---------- 카드 ---------- */
+  function cardHTML (it) {
+    return '<article class="card" data-id="' + esc(it.id) + '" tabindex="0">' +
+      '<div class="thumb">' + thumb(it, catName(it.category)) + '</div>' +
+      '<div class="card-body">' +
+        '<h3>' + esc(it.title) + '</h3>' +
+        (it.summary ? '<p>' + esc(it.summary) + '</p>' : '<p></p>') +
+        '<div class="meta"><span class="src">' + esc(it.source) + '</span>' +
+          (it.published_iso ? '<span class="dot"></span><span>' + ago(it.published_iso) + '</span>' : '') +
+          '<span class="go">자세히 →</span>' +
+        '</div>' +
+      '</div></article>'
+  }
+
+  function listHTML (items) {
+    return '<div class="list">' + items.map(function (it, i) {
+      return '<div class="li" data-id="' + esc(it.id) + '">' +
+        '<span class="n">' + (i + 1) + '</span><div style="min-width:0">' +
+        '<div class="t">' + esc(it.title) + '</div>' +
+        '<div class="s">' + esc(it.source) + (it.published_iso ? ' · ' + ago(it.published_iso) : '') + '</div>' +
+        '</div></div>'
+    }).join('') + '</div>'
+  }
+
+  /* ---------- 헤드라인 ---------- */
+  function headlineHTML () {
+    var ids = DATA.headline_ids || []
+    var hs = ids.map(function (id) { return byId[id] }).filter(Boolean)
+    if (hs.length < 3) {
+      hs = ITEMS.filter(function (i) { return i.image }).slice(0, 5)
+    }
+    if (!hs.length) return ''
+    var top = hs[0]
+    var subs = hs.slice(1, 3)
+    var html = '<section class="headline">' +
+      '<div class="hero" data-id="' + esc(top.id) + '">' + thumb(top) + '<div class="veil"></div>' +
+        '<div class="txt"><span class="badge">HEADLINE</span>' +
+        '<h2>' + esc(top.title) + '</h2>' +
+        (top.summary ? '<p>' + esc(top.summary) + '</p>' : '') +
+        '</div></div><div class="sub-list">'
+    subs.forEach(function (s) {
+      html += '<div class="sub" data-id="' + esc(s.id) + '">' + thumb(s) + '<div class="veil"></div>' +
+        '<div class="txt"><span class="badge ghost">' + icon(s.category) + ' ' + esc(catName(s.category)) + '</span>' +
+        '<h3>' + esc(s.title) + '</h3></div></div>'
+    })
+    return html + '</div></section>'
+  }
+
+  /* ---------- 렌더 ---------- */
+  function inCat (id) {
+    return ITEMS.filter(function (i) { return i.category === id })
+  }
+
+  function renderHome () {
+    var html = headlineHTML()
+    CATS.forEach(function (c) {
+      var items = inCat(c.id).slice(0, 8)
+      if (!items.length) return
+      html += '<section class="sec" id="sec-' + c.id + '">' +
+        '<div class="sec-head"><h2>' + c.icon + ' ' + esc(c.name) + '</h2>' +
+        '<button class="more" data-tab="' + c.id + '">전체보기 (' + inCat(c.id).length + ')</button></div>' +
+        '<div class="grid">' + items.map(cardHTML).join('') + '</div></section>'
+    })
+    main.innerHTML = html || emptyHTML()
+  }
+
+  function renderCat (id) {
+    var items = inCat(id)
+    var c = CATS.filter(function (x) { return x.id === id })[0] || { name: '뉴스', icon: '📰' }
+    if (!items.length) { main.innerHTML = emptyHTML(); return }
+    var withImg = items.filter(function (i) { return i.image })
+    var noImg = items.filter(function (i) { return !i.image })
+    var html = '<section class="sec"><div class="sec-head"><h2>' + c.icon + ' ' + esc(c.name) +
+      '</h2><span class="stamp">' + items.length + '건</span></div>' +
+      '<div class="grid">' + withImg.map(cardHTML).join('') + '</div></section>'
+    if (noImg.length) {
+      html += '<section class="sec"><div class="sec-head"><h2>📝 더 많은 소식</h2></div>' + listHTML(noImg) + '</section>'
+    }
+    main.innerHTML = html
+  }
+
+  function renderSearch () {
+    var q = state.q.toLowerCase()
+    var hits = ITEMS.filter(function (i) {
+      return (i.title + ' ' + i.summary + ' ' + i.source).toLowerCase().indexOf(q) > -1
+    })
+    main.innerHTML = '<section class="sec"><div class="sec-head"><h2>🔍 "' + esc(state.q) + '" 검색 결과</h2>' +
+      '<span class="stamp">' + hits.length + '건</span></div>' +
+      (hits.length ? '<div class="grid">' + hits.map(cardHTML).join('') + '</div>'
+                   : '<div class="list"><div class="empty">일치하는 기사가 없습니다.</div></div>') +
+      '</section>'
+  }
+
+  function emptyHTML () {
+    return '<div class="list"><div class="empty">표시할 기사가 없습니다.<br>' +
+      '수집 워크플로가 정상 실행됐는지 확인해 주세요.</div></div>'
+  }
+
+  function render () {
+    if (state.q) { renderSearch() } else if (state.tab === 'home') { renderHome() } else { renderCat(state.tab) }
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.classList.toggle('on', !state.q && t.dataset.tab === state.tab)
+    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  /* ---------- 상세 모달 ---------- */
+  var modal = document.getElementById('modal')
+  var sheet = document.getElementById('sheet')
+  var current = null
+
+  function related (it) {
+    return ITEMS.filter(function (x) { return x.category === it.category && x.id !== it.id }).slice(0, 4)
+  }
+
+  function openItem (id) {
+    var it = byId[id]
+    if (!it) return
+    current = it
+    var rel = related(it)
+    var when = it.published_iso ? new Date(it.published_iso) : null
+    var whenTxt = when && !isNaN(when)
+      ? (when.getMonth() + 1) + '월 ' + when.getDate() + '일 ' +
+        String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0') +
+        ' (' + ago(it.published_iso) + ')'
+      : ''
+    sheet.innerHTML =
+      '<div class="sheet-top"><span class="cat">' + icon(it.category) + ' ' + esc(catName(it.category)) + '</span>' +
+        '<span class="sp"></span>' +
+        '<button data-act="copy" title="링크 복사">🔗</button>' +
+        '<button data-close title="닫기">✕</button></div>' +
+      (it.image ? '<img class="sheet-hero" src="' + esc(it.image) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+      '<div class="sheet-body">' +
+        '<h1>' + esc(it.title) + '</h1>' +
+        '<div class="sheet-meta"><span class="chip">📰 ' + esc(it.source) + '</span>' +
+          (it.domain ? '<span class="chip">' + esc(it.domain) + '</span>' : '') +
+          (whenTxt ? '<span class="chip">🕒 ' + esc(whenTxt) + '</span>' : '') +
+        '</div>' +
+        (it.summary ? '<div class="sheet-sum">' + esc(it.summary) + '</div>' : '') +
+        '<p class="sheet-note">※ 기사 본문은 저작권 보호를 위해 원문 사이트에서 제공됩니다. 아래 버튼으로 전문을 확인하세요.</p>' +
+        '<div class="acts">' +
+          '<a class="btn primary" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">원문 기사 전체보기 ↗</a>' +
+          '<button class="btn ghost" data-act="copy">🔗 링크 복사</button>' +
+          '<button class="btn ghost" data-act="share">📤 공유</button>' +
+        '</div>' +
+        (rel.length ? '<div class="rel"><h4>' + esc(catName(it.category)) + ' 관련 기사</h4>' +
+          rel.map(function (r) {
+            return '<div class="rel-i" data-id="' + esc(r.id) + '">' +
+              (r.image ? '<img src="' + esc(r.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' : '<img alt="">') +
+              '<div style="min-width:0"><div class="rel-t">' + esc(r.title) + '</div>' +
+              '<div class="rel-s">' + esc(r.source) + (r.published_iso ? ' · ' + ago(r.published_iso) : '') + '</div></div></div>'
+          }).join('') + '</div>' : '') +
+      '</div>'
+    modal.classList.add('on')
+    document.body.style.overflow = 'hidden'
+    sheet.scrollTop = 0
+  }
+
+  function closeModal () {
+    modal.classList.remove('on')
+    document.body.style.overflow = ''
+    current = null
+  }
+
+  var toastEl = document.getElementById('toast')
+  var toastTimer
+  function toast (msg) {
+    toastEl.textContent = msg
+    toastEl.classList.add('on')
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on') }, 1900)
+  }
+
+  function copyLink () {
+    if (!current) return
+    var done = function () { toast('기사 링크를 복사했습니다') }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(current.link).then(done, function () { toast('복사에 실패했습니다') })
+    } else {
+      var ta = document.createElement('textarea')
+      ta.value = current.link
+      document.body.appendChild(ta); ta.select()
+      try { document.execCommand('copy'); done() } catch (e) { toast('복사에 실패했습니다') }
+      document.body.removeChild(ta)
+    }
+  }
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener('click', function (e) {
+    var closer = e.target.closest('[data-close]')
+    if (closer) { closeModal(); return }
+
+    var act = e.target.closest('[data-act]')
+    if (act) {
+      if (act.dataset.act === 'copy') copyLink()
+      if (act.dataset.act === 'share') {
+        if (navigator.share && current) {
+          navigator.share({ title: current.title, url: current.link }).catch(function () {})
+        } else { copyLink() }
+      }
+      return
+    }
+
+    var more = e.target.closest('[data-tab]')
+    if (more) {
+      state.q = ''
+      document.getElementById('q').value = ''
+      document.getElementById('search').classList.remove('filled')
+      state.tab = more.dataset.tab
+      render()
+      return
+    }
+
+    var hit = e.target.closest('[data-id]')
+    if (hit) { openItem(hit.dataset.id) }
+  })
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('on')) closeModal()
+    if (e.key === 'Enter') {
+      var el = document.activeElement
+      if (el && el.classList && el.classList.contains('card')) openItem(el.dataset.id)
+    }
+    if (e.key === '/' && document.activeElement.id !== 'q') {
+      e.preventDefault()
+      document.getElementById('q').focus()
+    }
+  })
+
+  var qEl = document.getElementById('q')
+  var searchBox = document.getElementById('search')
+  var qTimer
+  qEl.addEventListener('input', function () {
+    searchBox.classList.toggle('filled', !!qEl.value)
+    clearTimeout(qTimer)
+    qTimer = setTimeout(function () { state.q = qEl.value.trim(); render() }, 220)
+  })
+  document.getElementById('clear').addEventListener('click', function () {
+    qEl.value = ''; state.q = ''
+    searchBox.classList.remove('filled')
+    render(); qEl.focus()
+  })
+
+  /* 테마 */
+  var themeBtn = document.getElementById('theme')
+  function applyTheme (t) {
+    document.documentElement.dataset.theme = t
+    themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'
+    try { localStorage.setItem('mb-theme', t) } catch (e) {}
+  }
+  var saved
+  try { saved = localStorage.getItem('mb-theme') } catch (e) {}
+  applyTheme(saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+  themeBtn.addEventListener('click', function () {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
+  })
+
+  /* 맨 위로 */
+  var toTop = document.getElementById('toTop')
+  window.addEventListener('scroll', function () {
+    toTop.classList.toggle('on', window.scrollY > 620)
+  }, { passive: true })
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }) })
+
+  /* ---------- 초기 렌더 ---------- */
+  var tabsEl = document.getElementById('tabs')
+  tabsEl.innerHTML = '<button class="tab on" data-tab="home">🏠 홈</button>' +
+    CATS.map(function (c) {
+      return '<button class="tab" data-tab="' + c.id + '">' + c.icon + ' ' + esc(c.name) +
+        '<span class="cnt">' + c.count + '</span></button>'
+    }).join('')
+
+  var kwEl = document.getElementById('kw')
+  var kws = DATA.keywords || []
+  kwEl.innerHTML = kws.length
+    ? kws.map(function (k) {
+        return '<div class="kw"><span class="r">' + k.rank + '</span>' +
+          '<a href="' + esc(k.link) + '" target="_blank" rel="noopener noreferrer">' + esc(k.keyword) + '</a>' +
+          (k.traffic ? '<span class="tr">' + esc(k.traffic) + '</span>' : '') + '</div>'
+      }).join('')
+    : '<div class="empty">검색어를 불러오지 못했습니다</div>'
+
+  document.getElementById('quick').innerHTML = CATS.map(function (c) {
+    return '<div class="kw"><span class="r">' + c.icon + '</span>' +
+      '<a href="#" data-tab="' + c.id + '">' + esc(c.name) + '</a>' +
+      '<span class="tr">' + c.count + '건</span></div>'
+  }).join('')
+
+  render()
+})()
+</script>
+</body>
+</html>
